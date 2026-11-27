@@ -71,9 +71,8 @@
         <junit-jupiter.version>5.14.4</junit-jupiter.version>
         <mockito.version>5.8.0</mockito.version>
         <snakeyaml.version>2.4</snakeyaml.version>
-        <wire.version>3.7.1</wire.version>
+        <wire.version>6.3.0</wire.version>
         <wire.plugin.version>3.0.2</wire.plugin.version>
-        <wire.suffix></wire.suffix>
         <spotless.version>2.46.1</spotless.version>
     </properties>
 
@@ -87,7 +86,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Must precede spring-boot-dependencies: okhttp/mockwebserver3 5.x need a Kotlin 2 stdlib, Spring Boot 2.7 would pin 1.6.x -->
+            <!-- Must precede spring-boot-dependencies: Wire's runtime and okhttp/mockwebserver3 5.x need a Kotlin 2 stdlib, Spring Boot 2.7 would pin 1.6.x -->
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-bom</artifactId>
@@ -107,11 +106,6 @@
                 <groupId>com.github.zafarkhaja</groupId>
                 <artifactId>java-semver</artifactId>
                 <version>${java-semver.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.squareup.wire</groupId>
-                <artifactId>wire-runtime</artifactId>
-                <version>${wire.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.squareup.wire</groupId>
@@ -365,9 +359,6 @@
             <properties>
                 <java.version>17</java.version>
                 <dependencies.version>3.2.1</dependencies.version>
-                <wire.version>4.9.1</wire.version>
-                <wire.plugin.version>3.0.2</wire.plugin.version>
-                <wire.suffix>-jvm</wire.suffix>
             </properties>
             <build>
                 <finalName>${project.artifactId}-jdk17-${project.version}</finalName>
@@ -398,9 +389,6 @@
             <properties>
                 <java.version>21</java.version>
                 <dependencies.version>3.2.1</dependencies.version>
-                <wire.version>4.9.1</wire.version>
-                <wire.plugin.version>3.0.2</wire.plugin.version>
-                <wire.suffix>-jvm</wire.suffix>
             </properties>
             <build>
                 <finalName>${project.artifactId}-jdk21-${project.version}</finalName>
