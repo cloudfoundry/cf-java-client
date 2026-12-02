@@ -23,6 +23,7 @@ import io.netty.handler.codec.http.HttpMethod;
 import okhttp3.Headers;
 import mockwebserver3.RecordedRequest;
 import okio.Buffer;
+import okio.ByteString;
 import org.cloudfoundry.AllowNulls;
 import org.immutables.value.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -59,26 +60,26 @@ abstract class _TestRequest {
         assertThat(getMethod()).hasToString(request.getMethod());
         assertThat(extractPath(request)).isEqualTo(getPath());
 
-        assertThat(request.getHeader(HttpHeaderNames.TRANSFER_ENCODING.toString())).as("Does not have Transfer-Encoding header").isNull();
+        assertThat(request.getHeaders().get(HttpHeaderNames.TRANSFER_ENCODING.toString())).as("Does not have Transfer-Encoding header").isNull();
 
         if (!HttpMethod.GET.toString().equals(request.getMethod())) {
-            assertThat(request.getHeader(HttpHeaderNames.CONTENT_LENGTH.toString())).as("Has Content-Length header").isNotNull();
+            assertThat(request.getHeaders().get(HttpHeaderNames.CONTENT_LENGTH.toString())).as("Has Content-Length header").isNotNull();
         }
 
         getHeaders().forEach((key, value) -> {
             if (value == null) {
-                assertThat(request.getHeader(key)).as("Does not have %s header", key).isNull();
+                assertThat(request.getHeaders().get(key)).as("Does not have %s header", key).isNull();
             } else {
-                assertThat(request.getHeader(key)).as("Header %s value", key).isEqualTo(value);
+                assertThat(request.getHeaders().get(key)).as("Header %s value", key).isEqualTo(value);
             }
         });
 
         if (getPayload().isPresent()) {
-            assertBodyEquals(request.getBody(), getPayload().map(_TestRequest::getBuffer).get());
+            assertBodyEquals(getBody(request), getPayload().map(_TestRequest::getBuffer).get());
         } else if (getContents().isPresent()) {
-            getContents().get().accept(Tuples.of(request.getHeaders(), request.getBody()));
+            getContents().get().accept(Tuples.of(request.getHeaders(), getBody(request)));
         } else {
-            assertThat(request.getBodySize()).as("Invalid request body: %s", request.getBody().readUtf8()).isEqualTo(0);
+            assertThat(request.getBodySize()).as("Invalid request body: %s", getBody(request).readUtf8()).isEqualTo(0);
         }
     }
 
@@ -92,6 +93,11 @@ abstract class _TestRequest {
     abstract String getPath();
 
     abstract Optional<String> getPayload();
+
+    private static Buffer getBody(RecordedRequest request) {
+        ByteString body = request.getBody();
+        return body == null ? new Buffer() : new Buffer().write(body);
+    }
 
     private static void assertBodyEquals(Buffer actualBuffer, Buffer expectedBuffer) {
         assertThat(getValue(actualBuffer)).isEqualTo(getValue(expectedBuffer));

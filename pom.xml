@@ -67,6 +67,7 @@
         <jackson.version>2.21.7</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
         <jjwt.version>0.12.7</jjwt.version>
+        <kotlin.version>2.1.21</kotlin.version>
         <junit-jupiter.version>5.14.4</junit-jupiter.version>
         <mockito.version>5.8.0</mockito.version>
         <snakeyaml.version>2.4</snakeyaml.version>
@@ -83,6 +84,14 @@
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>
                 <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Must precede spring-boot-dependencies: okhttp/mockwebserver3 5.x need a Kotlin 2 stdlib, Spring Boot 2.7 would pin 1.6.x -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-bom</artifactId>
+                <version>${kotlin.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
