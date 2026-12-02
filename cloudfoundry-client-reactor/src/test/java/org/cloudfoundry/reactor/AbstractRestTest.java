@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.*;
 import mockwebserver3.Dispatcher;
 import mockwebserver3.MockResponse;
@@ -61,12 +62,18 @@ public abstract class AbstractRestTest {
         this.mockWebServer = new MockWebServer();
         this.mockWebServer.setDispatcher(this.multipleRequestDispatcher);
 
+        try {
+            this.mockWebServer.start();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+
         this.root = Mono.just(this.mockWebServer.url("/").uri().toString());
     }
 
     @AfterEach
     public final void shutdown() throws IOException {
-        this.mockWebServer.shutdown();
+        this.mockWebServer.close();
     }
 
     @AfterEach
@@ -110,7 +117,7 @@ public abstract class AbstractRestTest {
                 throw new IllegalStateException(
                         String.format(
                                 "Unexpected request for %s %s received",
-                                request.getMethod(), request.getPath()));
+                                request.getMethod(), request.getTarget()));
             }
 
             interactionContext.setDone(true);
@@ -120,7 +127,7 @@ public abstract class AbstractRestTest {
                 return interactionContext.getResponse().getMockResponse();
             } catch (AssertionError e) {
                 e.printStackTrace();
-                return new MockResponse().setResponseCode(400);
+                return new MockResponse.Builder().code(400).build();
             }
         }
 
