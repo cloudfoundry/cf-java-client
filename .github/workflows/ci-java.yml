@@ -38,7 +38,7 @@ jobs:
       - name: Compile integration tests
         run:  ./mvnw -Pintegration-test test-compile compile
       - name: Check style with Spotless
-        run:  ./mvnw spotless:check -Pintegration-test
+        run:  ./mvnw spotless:check -Pintegration-test,test-logcache,test-service-broker
 
   integration-test:
     needs: build
