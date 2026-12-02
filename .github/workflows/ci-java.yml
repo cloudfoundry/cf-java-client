@@ -18,7 +18,7 @@ jobs:
         java: [ 8, 11, 17, 21 ]
     name: Java ${{ matrix.java }} build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Prepare multi-module build
         run: |
           git submodule update --init --recursive
