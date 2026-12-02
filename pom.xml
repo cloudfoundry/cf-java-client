@@ -239,7 +239,7 @@
             <plugin>
                 <groupId>org.jfrog.buildinfo</groupId>
                 <artifactId>artifactory-maven-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>3.7.1</version>
                 <inherited>false</inherited>
                 <executions>
                     <execution>
