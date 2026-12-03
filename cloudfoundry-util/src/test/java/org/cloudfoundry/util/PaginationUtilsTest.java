@@ -138,6 +138,21 @@ final class PaginationUtilsTest {
                 .verify(Duration.ofSeconds(1));
     }
 
+    @Test
+    void requestUaaResourcesEmptyZeroItemsPerPage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsersEmpty(users, 1, 0);
+
+        PaginationUtils.requestUaaResources(
+                        startIndex ->
+                                users.list(
+                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+                .as(StepVerifier::create)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+    }
+
     private static void requestListPackages(Packages packages, Integer page, Integer totalPages) {
         when(packages.list(ListPackagesRequest.builder().page(page).build()))
                 .thenReturn(
