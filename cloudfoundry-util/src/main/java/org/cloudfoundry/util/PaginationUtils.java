@@ -111,10 +111,18 @@ public final class PaginationUtils {
             Function<T, Flux<T>> requestUaaAdditionalPages(
                     Function<Integer, Mono<T>> pageSupplier) {
         return response -> {
-            Integer totalPages = (response.getTotalResults() - 1) / response.getItemsPerPage() + 1;
+            Integer itemsPerPage = response.getItemsPerPage();
+            Integer totalResults = response.getTotalResults();
+
+            // UAA reports itemsPerPage=0 when a query matches nothing, so there are no more pages
+            if (itemsPerPage == null || itemsPerPage <= 0 || totalResults == null) {
+                return Flux.just(response);
+            }
+
+            Integer totalPages = (totalResults - 1) / itemsPerPage + 1;
 
             return Flux.range(1, totalPages - 1)
-                    .map(page -> 1 + (page * response.getItemsPerPage()))
+                    .map(page -> 1 + (page * itemsPerPage))
                     .flatMap(pageSupplier)
                     .startWith(response)
                     .buffer()
