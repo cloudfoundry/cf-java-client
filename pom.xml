@@ -58,8 +58,10 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <dependencies.version>3.2.1</dependencies.version>
+        <spring-boot.version>3.2.1</spring-boot.version>
 
+        <assertj.version>3.24.2</assertj.version>
+        <byte-buddy.version>1.14.10</byte-buddy.version>
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <evo-inflector.version>2.0</evo-inflector.version>
@@ -67,7 +69,15 @@
         <jackson.version>2.23.0</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
         <jjwt.version>0.13.0</jjwt.version>
+        <junit-jupiter.version>5.10.1</junit-jupiter.version>
         <kotlin.version>2.4.21</kotlin.version>
+        <logback.version>1.4.14</logback.version>
+        <mockito.version>5.7.0</mockito.version>
+        <netty.version>4.1.104.Final</netty.version>
+        <reactor-bom.version>2023.0.1</reactor-bom.version>
+        <slf4j.version>2.0.9</slf4j.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
+        <spring-framework.version>6.1.2</spring-framework.version>
         <wire.version>7.2.2</wire.version>
         <wire.plugin.version>3.0.2</wire.plugin.version>
         <spotless.version>3.12.0</spotless.version>
@@ -76,7 +86,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Must precede spring-boot-dependencies so these versions win over its jackson-bom -->
             <dependency>
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>
@@ -84,7 +93,21 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Must precede spring-boot-dependencies: Wire's runtime needs a Kotlin 2 stdlib, Spring Boot 3.2 would pin 1.9.x -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor</groupId>
+                <artifactId>reactor-bom</artifactId>
+                <version>${reactor-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Wire's runtime needs a Kotlin 2 stdlib -->
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-bom</artifactId>
@@ -93,13 +116,75 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-dependencies</artifactId>
-                <version>${dependencies.version}</version>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit-jupiter.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-bom</artifactId>
+                <version>${slf4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
 
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>${byte-buddy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy-agent</artifactId>
+                <version>${byte-buddy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.yaml</groupId>
+                <artifactId>snakeyaml</artifactId>
+                <version>${snakeyaml.version}</version>
+            </dependency>
+            <!-- Spring Boot is only used by integration-test, test-log-cache and test-service-broker -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-devtools</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-test</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-web</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.github.zafarkhaja</groupId>
                 <artifactId>java-semver</artifactId>
