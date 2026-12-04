@@ -87,10 +87,8 @@ public final class PaginationUtils {
             Integer totalPages = Optional.ofNullable(totalPagesSupplier.apply(response)).orElse(1);
 
             return Flux.range(2, totalPages - 1)
-                    .flatMap(pageSupplier)
-                    .startWith(response)
-                    .buffer()
-                    .flatMapIterable(d -> d);
+                    .flatMapSequential(pageSupplier)
+                    .startWith(response);
         };
     }
 
@@ -131,10 +129,8 @@ public final class PaginationUtils {
 
             return Flux.range(1, totalPages - 1)
                     .map(page -> 1 + (page * itemsPerPage))
-                    .flatMap(pageSupplier)
-                    .startWith(response)
-                    .buffer()
-                    .flatMapIterable(d -> d);
+                    .flatMapSequential(pageSupplier)
+                    .startWith(response);
         };
     }
 }
