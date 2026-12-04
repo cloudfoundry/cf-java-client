@@ -16,8 +16,11 @@
 
 package org.cloudfoundry.util;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_SMART_NULLS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
@@ -42,6 +45,7 @@ import org.cloudfoundry.uaa.users.Name;
 import org.cloudfoundry.uaa.users.User;
 import org.cloudfoundry.uaa.users.Users;
 import org.junit.jupiter.api.Test;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
@@ -106,6 +110,23 @@ final class PaginationUtilsTest {
     }
 
     @Test
+    void requestClientV3ResourcesOrdered() {
+        Packages packages = mock(Packages.class, RETURNS_SMART_NULLS);
+
+        requestListPackages(packages, 1, 3);
+        requestListPackages(packages, 2, 3, Duration.ofMillis(200));
+        requestListPackages(packages, 3, 3);
+
+        PaginationUtils.requestClientV3Resources(
+                        page -> packages.list(ListPackagesRequest.builder().page(page).build()))
+                .map(PackageResource::getId)
+                .as(StepVerifier::create)
+                .expectNext("1", "2", "3")
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+    }
+
+    @Test
     void requestUaaResources() {
         Users users = mock(Users.class, RETURNS_SMART_NULLS);
 
@@ -113,10 +134,7 @@ final class PaginationUtilsTest {
         requestListUsers(users, 101, 100, 250);
         requestListUsers(users, 201, 100, 250);
 
-        PaginationUtils.requestUaaResources(
-                        startIndex ->
-                                users.list(
-                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+        requestUaaUsers(users)
                 .as(StepVerifier::create)
                 .expectNextCount(3)
                 .expectComplete()
@@ -127,34 +145,114 @@ final class PaginationUtilsTest {
     void requestUaaResourcesEmpty() {
         Users users = mock(Users.class, RETURNS_SMART_NULLS);
 
-        requestListUsersEmpty(users, 1, 100);
+        requestListUsersEmpty(users, 100, 0);
 
-        PaginationUtils.requestUaaResources(
-                        startIndex ->
-                                users.list(
-                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+        requestUaaUsers(users)
                 .as(StepVerifier::create)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesEmptyOneItemPerPage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsersEmpty(users, 1, 0);
+
+        requestUaaUsers(users)
+                .as(StepVerifier::create)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesEmptyZeroItemsPerPage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsersEmpty(users, 0, 0);
+
+        requestUaaUsers(users)
+                .as(StepVerifier::create)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesOrdered() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsers(users, 1, 100, 250);
+        requestListUsers(users, 101, 100, 250, Duration.ofMillis(200));
+        requestListUsers(users, 201, 100, 250);
+
+        requestUaaUsers(users)
+                .map(User::getId)
+                .as(StepVerifier::create)
+                .expectNext("1", "101", "201")
                 .expectComplete()
                 .verify(Duration.ofSeconds(1));
     }
 
+    @Test
+    void requestUaaResourcesSinglePage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsers(users, 1, 100, 100);
+
+        requestUaaUsers(users)
+                .as(StepVerifier::create)
+                .expectNextCount(1)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesZeroItemsPerPageWithResults() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsersEmpty(users, 0, 42);
+
+        requestUaaUsers(users)
+                .as(StepVerifier::create)
+                .expectError(IllegalStateException.class)
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
     private static void requestListPackages(Packages packages, Integer page, Integer totalPages) {
+        requestListPackages(packages, page, totalPages, Duration.ZERO);
+    }
+
+    private static void requestListPackages(
+            Packages packages, Integer page, Integer totalPages, Duration delay) {
         when(packages.list(ListPackagesRequest.builder().page(page).build()))
                 .thenReturn(
                         Mono.just(
-                                ListPackagesResponse.builder()
-                                        .resource(
-                                                PackageResource.builder()
-                                                        .id(page.toString())
-                                                        .createdAt("test-created-at")
-                                                        .updatedAt("test-updated-at")
-                                                        .type(PackageType.BITS)
-                                                        .data(BitsData.builder().build())
-                                                        .state(PackageState.READY)
-                                                        .build())
-                                        .pagination(
-                                                Pagination.builder().totalPages(totalPages).build())
-                                        .build()));
+                                        ListPackagesResponse.builder()
+                                                .resource(
+                                                        PackageResource.builder()
+                                                                .id(page.toString())
+                                                                .createdAt("test-created-at")
+                                                                .updatedAt("test-updated-at")
+                                                                .type(PackageType.BITS)
+                                                                .data(BitsData.builder().build())
+                                                                .state(PackageState.READY)
+                                                                .build())
+                                                .pagination(
+                                                        Pagination.builder()
+                                                                .totalPages(totalPages)
+                                                                .build())
+                                                .build())
+                                .delayElement(delay));
     }
 
     private static void requestListPackagesEmpty(Packages packages) {
@@ -193,47 +291,64 @@ final class PaginationUtilsTest {
                                         .build()));
     }
 
+    private static Flux<User> requestUaaUsers(Users users) {
+        return PaginationUtils.requestUaaResources(
+                startIndex ->
+                        users.list(ListUsersRequest.builder().startIndex(startIndex).build()));
+    }
+
     private static void requestListUsers(
             Users users, Integer startIndex, Integer itemsPerPage, Integer totalResults) {
+        requestListUsers(users, startIndex, itemsPerPage, totalResults, Duration.ZERO);
+    }
+
+    private static void requestListUsers(
+            Users users,
+            Integer startIndex,
+            Integer itemsPerPage,
+            Integer totalResults,
+            Duration delay) {
         when(users.list(ListUsersRequest.builder().startIndex(startIndex).build()))
                 .thenReturn(
                         Mono.just(
-                                ListUsersResponse.builder()
-                                        .resource(
-                                                User.builder()
-                                                        .active(true)
-                                                        .meta(
-                                                                Meta.builder()
-                                                                        .created("test-created")
-                                                                        .lastModified(
-                                                                                "test-last-modified")
-                                                                        .version(0)
-                                                                        .build())
-                                                        .id(startIndex.toString())
-                                                        .name(Name.builder().build())
-                                                        .origin("test-origin")
-                                                        .passwordLastModified(
-                                                                "test-password-last-modified")
-                                                        .verified(true)
-                                                        .userName("test-user-name")
-                                                        .zoneId("test-zone-id")
-                                                        .build())
-                                        .itemsPerPage(itemsPerPage)
-                                        .startIndex(startIndex)
-                                        .totalResults(totalResults)
-                                        .build()));
+                                        ListUsersResponse.builder()
+                                                .resource(
+                                                        User.builder()
+                                                                .active(true)
+                                                                .meta(
+                                                                        Meta.builder()
+                                                                                .created(
+                                                                                        "test-created")
+                                                                                .lastModified(
+                                                                                        "test-last-modified")
+                                                                                .version(0)
+                                                                                .build())
+                                                                .id(startIndex.toString())
+                                                                .name(Name.builder().build())
+                                                                .origin("test-origin")
+                                                                .passwordLastModified(
+                                                                        "test-password-last-modified")
+                                                                .verified(true)
+                                                                .userName("test-user-name")
+                                                                .zoneId("test-zone-id")
+                                                                .build())
+                                                .itemsPerPage(itemsPerPage)
+                                                .startIndex(startIndex)
+                                                .totalResults(totalResults)
+                                                .build())
+                                .delayElement(delay));
     }
 
     private static void requestListUsersEmpty(
-            Users users, Integer startIndex, Integer itemsPerPage) {
-        when(users.list(ListUsersRequest.builder().startIndex(startIndex).build()))
+            Users users, Integer itemsPerPage, Integer totalResults) {
+        when(users.list(ListUsersRequest.builder().startIndex(1).build()))
                 .thenReturn(
                         Mono.just(
                                 ListUsersResponse.builder()
                                         .resources(Collections.emptyList())
                                         .itemsPerPage(itemsPerPage)
-                                        .startIndex(startIndex)
-                                        .totalResults(0)
+                                        .startIndex(1)
+                                        .totalResults(totalResults)
                                         .build()));
     }
 }
