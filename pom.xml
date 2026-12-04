@@ -60,6 +60,9 @@
 
         <dependencies.version>2.7.18</dependencies.version>
 
+        <!-- The release workflow's dry run sets autoPublish=false and waitUntil=validated -->
+        <central-publishing.autoPublish>true</central-publishing.autoPublish>
+        <central-publishing.waitUntil>published</central-publishing.waitUntil>
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <evo-inflector.version>1.3</evo-inflector.version>
@@ -246,8 +249,8 @@
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central</publishingServerId>
-                    <autoPublish>true</autoPublish>
-                    <waitUntil>published</waitUntil>
+                    <autoPublish>${central-publishing.autoPublish}</autoPublish>
+                    <waitUntil>${central-publishing.waitUntil}</waitUntil>
                 </configuration>
             </plugin>
             <plugin>

@@ -11,6 +11,10 @@ on:
         description: 'Next development version, e.g. 5.20.0.BUILD-SNAPSHOT'
         type: string
         required: true
+      dry-run:
+        description: 'Upload to the Central Portal for validation only: nothing is published or pushed'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -21,13 +25,15 @@ concurrency:
 
 jobs:
   release:
-    if: ${{ github.repository == 'cloudfoundry/cf-java-client' && (github.ref == 'refs/heads/5.x.x' || github.ref == 'refs/heads/main') }}
+    # Only 5.x.x for now: main builds with Java 17 and still uses artifactory-maven-plugin.
+    if: ${{ github.repository == 'cloudfoundry/cf-java-client' && github.ref == 'refs/heads/5.x.x' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       RELEASE_BRANCH: ${{ github.ref_name }}
       RELEASE_VERSION: ${{ inputs.release-version }}
       SNAPSHOT_VERSION: ${{ inputs.snapshot-version }}
+      DRY_RUN: ${{ inputs.dry-run }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -50,18 +56,30 @@ jobs:
       # Leaves HEAD on the snapshot commit and the v<release> tag on the release commit.
       - name: Create release and snapshot commits
         run: ci/create-release.sh "$RELEASE_VERSION" "$SNAPSHOT_VERSION"
+      # A published release can't be taken back on Maven Central, so the tag goes out first.
+      # If the deploy fails, delete the tag with: git push origin :refs/tags/v<release>
+      - name: Push tag
+        if: ${{ !inputs.dry-run }}
+        run: git push origin "v$RELEASE_VERSION"
       - name: Deploy to Maven Central
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
         run: |
+          publish_args=()
+          if [ "$DRY_RUN" = "true" ]; then
+            # Uploads and validates the bundle; drop it in the Central Portal afterwards.
+            publish_args=(-Dcentral-publishing.autoPublish=false -Dcentral-publishing.waitUntil=validated)
+          fi
           git checkout --quiet "v$RELEASE_VERSION"
-          ./mvnw --batch-mode -Dmaven.test.skip=true deploy
+          ./mvnw --batch-mode -Dmaven.test.skip=true "${publish_args[@]}" deploy
           git checkout --quiet -
-      - name: Push development version and tag
-        run: git push origin "HEAD:$RELEASE_BRANCH" "v$RELEASE_VERSION"
+      - name: Push development version
+        if: ${{ !inputs.dry-run }}
+        run: git push origin "HEAD:$RELEASE_BRANCH"
       - name: Create GitHub release
+        if: ${{ !inputs.dry-run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v$RELEASE_VERSION" --title "v$RELEASE_VERSION" --generate-notes
