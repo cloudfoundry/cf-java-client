@@ -58,7 +58,7 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <dependencies.version>3.2.1</dependencies.version>
+        <dependencies.version>4.2.0</dependencies.version>
 
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
