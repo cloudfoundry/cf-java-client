@@ -63,7 +63,7 @@
         <commons-compress.version>1.28.0</commons-compress.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <evo-inflector.version>2.0</evo-inflector.version>
-        <immutables.version>2.12.2</immutables.version>
+        <immutables.version>2.12.3</immutables.version>
         <jackson.version>2.23.0</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
         <jjwt.version>0.13.0</jjwt.version>
