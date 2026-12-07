@@ -67,7 +67,7 @@
         <jackson.version>2.23.0</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
         <jjwt.version>0.13.0</jjwt.version>
-        <kotlin.version>2.1.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <junit-jupiter.version>5.14.4</junit-jupiter.version>
         <mockito.version>5.8.0</mockito.version>
         <snakeyaml.version>2.4</snakeyaml.version>
