@@ -29,14 +29,14 @@ import java.util.function.Supplier;
 import javax.net.ssl.SSLException;
 import org.cloudfoundry.client.CloudFoundryClient;
 import org.cloudfoundry.client.v2.applications.RemoveApplicationServiceBindingRequest;
-import org.cloudfoundry.client.v2.buildpacks.DeleteBuildpackRequest;
-import org.cloudfoundry.client.v2.buildpacks.ListBuildpacksRequest;
-import org.cloudfoundry.client.v2.featureflags.ListFeatureFlagsRequest;
-import org.cloudfoundry.client.v2.featureflags.ListFeatureFlagsResponse;
-import org.cloudfoundry.client.v2.featureflags.SetFeatureFlagRequest;
 import org.cloudfoundry.client.v2.jobs.JobEntity;
-import org.cloudfoundry.client.v2.privatedomains.DeletePrivateDomainRequest;
-import org.cloudfoundry.client.v2.privatedomains.ListPrivateDomainsRequest;
+import org.cloudfoundry.client.v3.buildpacks.DeleteBuildpackRequest;
+import org.cloudfoundry.client.v3.buildpacks.ListBuildpacksRequest;
+import org.cloudfoundry.client.v3.domains.DeleteDomainRequest;
+import org.cloudfoundry.client.v3.domains.DomainResource;
+import org.cloudfoundry.client.v3.domains.ListDomainsRequest;
+import org.cloudfoundry.client.v3.featureflags.ListFeatureFlagsRequest;
+import org.cloudfoundry.client.v3.featureflags.UpdateFeatureFlagRequest;
 import org.cloudfoundry.client.v2.routes.DeleteRouteRequest;
 import org.cloudfoundry.client.v2.routes.ListRoutesRequest;
 import org.cloudfoundry.client.v2.routes.RouteEntity;
@@ -49,8 +49,6 @@ import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstancesRequest;
 import org.cloudfoundry.client.v2.serviceinstances.ServiceInstanceResource;
 import org.cloudfoundry.client.v2.serviceinstances.UnbindServiceInstanceRouteRequest;
 import org.cloudfoundry.client.v2.servicekeys.DeleteServiceKeyRequest;
-import org.cloudfoundry.client.v2.shareddomains.DeleteSharedDomainRequest;
-import org.cloudfoundry.client.v2.shareddomains.ListSharedDomainsRequest;
 import org.cloudfoundry.client.v2.userprovidedserviceinstances.DeleteUserProvidedServiceInstanceRequest;
 import org.cloudfoundry.client.v2.userprovidedserviceinstances.ListUserProvidedServiceInstanceRoutesRequest;
 import org.cloudfoundry.client.v2.userprovidedserviceinstances.ListUserProvidedServiceInstanceServiceBindingsRequest;
@@ -293,35 +291,32 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> cleanBuildpacks(
             CloudFoundryClient cloudFoundryClient, NameFactory nameFactory) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .buildpacks()
+                                        .buildpacksV3()
                                         .list(ListBuildpacksRequest.builder().page(page).build()))
-                .filter(
-                        buildpack ->
-                                nameFactory.isBuildpackName(
-                                        ResourceUtils.getEntity(buildpack).getName()))
+                .filter(buildpack -> nameFactory.isBuildpackName(buildpack.getName()))
                 .flatMap(
                         buildpack ->
                                 cloudFoundryClient
-                                        .buildpacks()
+                                        .buildpacksV3()
                                         .delete(
                                                 DeleteBuildpackRequest.builder()
-                                                        .async(true)
-                                                        .buildpackId(ResourceUtils.getId(buildpack))
+                                                        .buildpackId(buildpack.getId())
                                                         .build())
+                                        .flatMap(
+                                                jobId ->
+                                                        JobUtils.waitForCompletion(
+                                                                cloudFoundryClient,
+                                                                Duration.ofMinutes(5),
+                                                                jobId))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to delete buildpack {}",
-                                                                ResourceUtils.getEntity(buildpack)
-                                                                        .getName(),
-                                                                t)))
-                .flatMap(
-                        job ->
-                                JobUtils.waitForCompletion(
-                                        cloudFoundryClient, Duration.ofMinutes(5), job));
+                                                                buildpack.getName(),
+                                                                t)));
     }
 
     private static Flux<Void> cleanClients(UaaClient uaaClient, NameFactory nameFactory) {
@@ -352,10 +347,14 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Flux<Void> cleanFeatureFlags(CloudFoundryClient cloudFoundryClient) {
-        return cloudFoundryClient
-                .featureFlags()
-                .list(ListFeatureFlagsRequest.builder().build())
-                .flatMapIterable(ListFeatureFlagsResponse::getFeatureFlags)
+        return PaginationUtils.requestClientV3Resources(
+                        page ->
+                                cloudFoundryClient
+                                        .featureFlagsV3()
+                                        .list(
+                                                ListFeatureFlagsRequest.builder()
+                                                        .page(page)
+                                                        .build()))
                 .filter(featureFlag -> STANDARD_FEATURE_FLAGS.containsKey(featureFlag.getName()))
                 .filter(
                         featureFlag ->
@@ -364,9 +363,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .flatMap(
                         featureFlag ->
                                 cloudFoundryClient
-                                        .featureFlags()
-                                        .set(
-                                                SetFeatureFlagRequest.builder()
+                                        .featureFlagsV3()
+                                        .update(
+                                                UpdateFeatureFlagRequest.builder()
                                                         .name(featureFlag.getName())
                                                         .enabled(
                                                                 STANDARD_FEATURE_FLAGS.get(
@@ -615,41 +614,33 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> cleanPrivateDomains(
             CloudFoundryClient cloudFoundryClient, NameFactory nameFactory) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .privateDomains()
-                                        .list(
-                                                ListPrivateDomainsRequest.builder()
-                                                        .page(page)
-                                                        .build()))
-                .filter(
-                        domain ->
-                                nameFactory.isDomainName(ResourceUtils.getEntity(domain).getName()))
+                                        .domainsV3()
+                                        .list(ListDomainsRequest.builder().page(page).build()))
+                .filter(domain -> domain.getRelationships().getOrganization().getData() != null)
+                .filter(domain -> nameFactory.isDomainName(domain.getName()))
                 .flatMap(
-                        privateDomain ->
+                        domain ->
                                 cloudFoundryClient
-                                        .privateDomains()
+                                        .domainsV3()
                                         .delete(
-                                                DeletePrivateDomainRequest.builder()
-                                                        .async(true)
-                                                        .privateDomainId(
-                                                                ResourceUtils.getId(privateDomain))
+                                                DeleteDomainRequest.builder()
+                                                        .domainId(domain.getId())
                                                         .build())
-                                        .flatMapMany(
-                                                job ->
+                                        .flatMap(
+                                                jobId ->
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                job))
+                                                                jobId))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to delete private domain"
                                                                         + " {}",
-                                                                ResourceUtils.getEntity(
-                                                                                privateDomain)
-                                                                        .getName(),
+                                                                domain.getName(),
                                                                 t)));
     }
 
@@ -859,38 +850,32 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> cleanSharedDomains(
             CloudFoundryClient cloudFoundryClient, NameFactory nameFactory) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .sharedDomains()
-                                        .list(
-                                                ListSharedDomainsRequest.builder()
-                                                        .page(page)
-                                                        .build()))
-                .filter(
-                        domain ->
-                                nameFactory.isDomainName(ResourceUtils.getEntity(domain).getName()))
+                                        .domainsV3()
+                                        .list(ListDomainsRequest.builder().page(page).build()))
+                .filter(domain -> domain.getRelationships().getOrganization().getData() == null)
+                .filter(domain -> nameFactory.isDomainName(domain.getName()))
                 .flatMap(
                         domain ->
                                 cloudFoundryClient
-                                        .sharedDomains()
+                                        .domainsV3()
                                         .delete(
-                                                DeleteSharedDomainRequest.builder()
-                                                        .async(true)
-                                                        .sharedDomainId(ResourceUtils.getId(domain))
+                                                DeleteDomainRequest.builder()
+                                                        .domainId(domain.getId())
                                                         .build())
-                                        .flatMapMany(
-                                                job ->
+                                        .flatMap(
+                                                jobId ->
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                job))
+                                                                jobId))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to delete domain {}",
-                                                                ResourceUtils.getEntity(domain)
-                                                                        .getName(),
+                                                                domain.getName(),
                                                                 t)));
     }
 
@@ -1095,35 +1080,12 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Mono<Map<String, String>> getAllDomains(CloudFoundryClient cloudFoundryClient) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .privateDomains()
-                                        .list(
-                                                ListPrivateDomainsRequest.builder()
-                                                        .page(page)
-                                                        .build()))
-                .map(
-                        response ->
-                                Tuples.of(
-                                        ResourceUtils.getId(response),
-                                        ResourceUtils.getEntity(response).getName()))
-                .mergeWith(
-                        PaginationUtils.requestClientV2Resources(
-                                        page ->
-                                                cloudFoundryClient
-                                                        .sharedDomains()
-                                                        .list(
-                                                                ListSharedDomainsRequest.builder()
-                                                                        .page(page)
-                                                                        .build()))
-                                .map(
-                                        response ->
-                                                Tuples.of(
-                                                        ResourceUtils.getId(response),
-                                                        ResourceUtils.getEntity(response)
-                                                                .getName())))
-                .collectMap(function((id, name) -> id), function((id, name) -> name));
+                                        .domainsV3()
+                                        .list(ListDomainsRequest.builder().page(page).build()))
+                .collectMap(DomainResource::getId, DomainResource::getName);
     }
 
     private static Flux<Void> ifCfVersion(
