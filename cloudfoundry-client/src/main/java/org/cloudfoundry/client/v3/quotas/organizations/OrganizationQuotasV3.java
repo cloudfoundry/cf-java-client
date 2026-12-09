@@ -66,4 +66,13 @@ public interface OrganizationQuotasV3 {
      * @return the response from the Delete Organization Quota  request
      */
     Mono<String> delete(DeleteOrganizationQuotaRequest request);
+
+    /**
+     * Makes the <a href="https://v3-apidocs.cloudfoundry.org/index.html#remove-an-organization-quota-from-an-organization">Remove an Organization Quota from an Organization </a>
+     * request
+     *
+     * @param request the Remove an Organization Quota from an Organization request
+     * @return the response from the Remove an Organization Quota from an Organization request
+     */
+    Mono<Void> remove(RemoveOrganizationQuotaRequest request);
 }
