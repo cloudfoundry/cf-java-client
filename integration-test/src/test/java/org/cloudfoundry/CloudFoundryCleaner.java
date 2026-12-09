@@ -18,8 +18,6 @@ package org.cloudfoundry;
 
 import static org.cloudfoundry.CloudFoundryVersion.PCF_1_12;
 import static org.cloudfoundry.CloudFoundryVersion.PCF_2_1;
-import static org.cloudfoundry.util.tuple.TupleUtils.function;
-import static org.cloudfoundry.util.tuple.TupleUtils.predicate;
 
 import com.github.zafarkhaja.semver.Version;
 import java.time.Duration;
@@ -28,53 +26,46 @@ import java.util.Map;
 import java.util.function.Supplier;
 import javax.net.ssl.SSLException;
 import org.cloudfoundry.client.CloudFoundryClient;
-import org.cloudfoundry.client.v2.applications.RemoveApplicationServiceBindingRequest;
-import org.cloudfoundry.client.v2.jobs.JobEntity;
-import org.cloudfoundry.client.v3.buildpacks.DeleteBuildpackRequest;
-import org.cloudfoundry.client.v3.buildpacks.ListBuildpacksRequest;
-import org.cloudfoundry.client.v3.domains.DeleteDomainRequest;
-import org.cloudfoundry.client.v3.domains.DomainResource;
-import org.cloudfoundry.client.v3.domains.ListDomainsRequest;
-import org.cloudfoundry.client.v3.featureflags.ListFeatureFlagsRequest;
-import org.cloudfoundry.client.v3.featureflags.UpdateFeatureFlagRequest;
-import org.cloudfoundry.client.v2.routes.DeleteRouteRequest;
-import org.cloudfoundry.client.v2.routes.ListRoutesRequest;
-import org.cloudfoundry.client.v2.routes.RouteEntity;
-import org.cloudfoundry.client.v2.serviceinstances.DeleteServiceInstanceRequest;
-import org.cloudfoundry.client.v2.serviceinstances.GetServiceInstanceRequest;
-import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstanceRoutesRequest;
-import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstanceServiceBindingsRequest;
 import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstanceServiceKeysRequest;
-import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstancesRequest;
-import org.cloudfoundry.client.v2.serviceinstances.ServiceInstanceResource;
-import org.cloudfoundry.client.v2.serviceinstances.UnbindServiceInstanceRouteRequest;
 import org.cloudfoundry.client.v2.servicekeys.DeleteServiceKeyRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.DeleteUserProvidedServiceInstanceRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.ListUserProvidedServiceInstanceRoutesRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.ListUserProvidedServiceInstanceServiceBindingsRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.ListUserProvidedServiceInstancesRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.RemoveUserProvidedServiceInstanceRouteRequest;
-import org.cloudfoundry.client.v2.userprovidedserviceinstances.UserProvidedServiceInstanceResource;
 import org.cloudfoundry.client.v3.Metadata;
 import org.cloudfoundry.client.v3.Relationship;
 import org.cloudfoundry.client.v3.applications.Application;
 import org.cloudfoundry.client.v3.applications.DeleteApplicationRequest;
 import org.cloudfoundry.client.v3.applications.ListApplicationsRequest;
+import org.cloudfoundry.client.v3.buildpacks.DeleteBuildpackRequest;
+import org.cloudfoundry.client.v3.buildpacks.ListBuildpacksRequest;
+import org.cloudfoundry.client.v3.domains.DeleteDomainRequest;
+import org.cloudfoundry.client.v3.domains.DomainResource;
+import org.cloudfoundry.client.v3.domains.ListDomainsRequest;
+import org.cloudfoundry.client.v3.domains.UnshareDomainRequest;
+import org.cloudfoundry.client.v3.featureflags.ListFeatureFlagsRequest;
+import org.cloudfoundry.client.v3.featureflags.UpdateFeatureFlagRequest;
 import org.cloudfoundry.client.v3.organizations.DeleteOrganizationRequest;
 import org.cloudfoundry.client.v3.organizations.ListOrganizationsRequest;
+import org.cloudfoundry.client.v3.quotas.organizations.ApplyOrganizationQuotaRequest;
 import org.cloudfoundry.client.v3.quotas.organizations.DeleteOrganizationQuotaRequest;
 import org.cloudfoundry.client.v3.quotas.organizations.ListOrganizationQuotasRequest;
 import org.cloudfoundry.client.v3.quotas.spaces.DeleteSpaceQuotaRequest;
 import org.cloudfoundry.client.v3.quotas.spaces.ListSpaceQuotasRequest;
+import org.cloudfoundry.client.v3.quotas.spaces.RemoveSpaceQuotaRequest;
+import org.cloudfoundry.client.v3.routes.DeleteRouteRequest;
+import org.cloudfoundry.client.v3.routes.ListRoutesRequest;
 import org.cloudfoundry.client.v3.securitygroups.DeleteSecurityGroupRequest;
 import org.cloudfoundry.client.v3.securitygroups.ListSecurityGroupsRequest;
 import org.cloudfoundry.client.v3.servicebindings.DeleteServiceBindingRequest;
 import org.cloudfoundry.client.v3.servicebindings.ListServiceBindingsRequest;
 import org.cloudfoundry.client.v3.servicebrokers.DeleteServiceBrokerRequest;
 import org.cloudfoundry.client.v3.servicebrokers.ListServiceBrokersRequest;
+import org.cloudfoundry.client.v3.serviceinstances.DeleteServiceInstanceRequest;
+import org.cloudfoundry.client.v3.serviceinstances.ListServiceInstancesRequest;
 import org.cloudfoundry.client.v3.serviceinstances.ListSharedSpacesRelationshipRequest;
 import org.cloudfoundry.client.v3.serviceinstances.ListSharedSpacesRelationshipResponse;
+import org.cloudfoundry.client.v3.serviceinstances.ServiceInstanceResource;
+import org.cloudfoundry.client.v3.serviceinstances.ServiceInstanceType;
 import org.cloudfoundry.client.v3.serviceinstances.UnshareServiceInstanceRequest;
+import org.cloudfoundry.client.v3.serviceroutebindings.DeleteServiceRouteBindingRequest;
+import org.cloudfoundry.client.v3.serviceroutebindings.ListServiceRouteBindingsRequest;
 import org.cloudfoundry.client.v3.spaces.DeleteSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.GetSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.GetSpaceResponse;
@@ -110,7 +101,6 @@ import org.cloudfoundry.uaa.users.DeleteUserRequest;
 import org.cloudfoundry.uaa.users.ListUsersRequest;
 import org.cloudfoundry.util.FluentMap;
 import org.cloudfoundry.util.JobUtils;
-import org.cloudfoundry.util.LastOperationUtils;
 import org.cloudfoundry.util.PaginationUtils;
 import org.cloudfoundry.util.ResourceUtils;
 import org.slf4j.Logger;
@@ -119,7 +109,6 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-import reactor.util.function.Tuples;
 import reactor.util.retry.Retry;
 
 final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
@@ -351,10 +340,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                         page ->
                                 cloudFoundryClient
                                         .featureFlagsV3()
-                                        .list(
-                                                ListFeatureFlagsRequest.builder()
-                                                        .page(page)
-                                                        .build()))
+                                        .list(ListFeatureFlagsRequest.builder().page(page).build()))
                 .filter(featureFlag -> STANDARD_FEATURE_FLAGS.containsKey(featureFlag.getName()))
                 .filter(
                         featureFlag ->
@@ -555,7 +541,39 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 ListOrganizationQuotasRequest.builder()
                                                         .page(page)
                                                         .build()))
-                .filter(domain -> nameFactory.isQuotaDefinitionName(domain.getName()))
+                .filter(quota -> nameFactory.isQuotaDefinitionName(quota.getName()))
+                .delayUntil(
+                        quota ->
+                                Flux.fromIterable(
+                                                quota.getRelationships().getOrganizations() != null
+                                                        ? quota.getRelationships()
+                                                                .getOrganizations()
+                                                                .getData()
+                                                        : java.util.Collections.emptyList())
+                                        .flatMap(
+                                                org ->
+                                                        cloudFoundryClient
+                                                                .organizationQuotasV3()
+                                                                .apply(
+                                                                        ApplyOrganizationQuotaRequest
+                                                                                .builder()
+                                                                                .organizationQuotaId(
+                                                                                        quota
+                                                                                                .getId())
+                                                                                .build())
+                                                                .doOnError(
+                                                                        t ->
+                                                                                LOGGER.error(
+                                                                                        "Unable to"
+                                                                                            + " remove"
+                                                                                            + " organization"
+                                                                                            + " quota"
+                                                                                            + " {} from"
+                                                                                            + " org {}",
+                                                                                        quota
+                                                                                                .getName(),
+                                                                                        org.getId(),
+                                                                                        t))))
                 .flatMap(
                         quota ->
                                 cloudFoundryClient
@@ -621,6 +639,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                         .list(ListDomainsRequest.builder().page(page).build()))
                 .filter(domain -> domain.getRelationships().getOrganization().getData() != null)
                 .filter(domain -> nameFactory.isDomainName(domain.getName()))
+                .delayUntil(domain -> unshareDomain(cloudFoundryClient, domain))
                 .flatMap(
                         domain ->
                                 cloudFoundryClient
@@ -649,56 +668,66 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
         return getAllDomains(cloudFoundryClient)
                 .flatMapMany(
                         domains ->
-                                PaginationUtils.requestClientV2Resources(
+                                PaginationUtils.requestClientV3Resources(
                                                 page ->
                                                         cloudFoundryClient
-                                                                .routes()
+                                                                .routesV3()
                                                                 .list(
                                                                         ListRoutesRequest.builder()
                                                                                 .page(page)
                                                                                 .build()))
-                                        .map(resource -> Tuples.of(domains, resource)))
-                .filter(
-                        predicate(
-                                (domains, route) ->
-                                        nameFactory.isDomainName(
-                                                        domains.get(
-                                                                ResourceUtils.getEntity(route)
-                                                                        .getDomainId()))
-                                                || nameFactory.isApplicationName(
-                                                        ResourceUtils.getEntity(route).getHost())
-                                                || nameFactory.isHostName(
-                                                        ResourceUtils.getEntity(route).getHost())))
-                .flatMap(
-                        function(
-                                (domains, route) ->
-                                        cloudFoundryClient
-                                                .routes()
-                                                .delete(
-                                                        DeleteRouteRequest.builder()
-                                                                .async(true)
-                                                                .routeId(ResourceUtils.getId(route))
-                                                                .build())
-                                                .flatMapMany(
-                                                        job ->
-                                                                JobUtils.waitForCompletion(
-                                                                        cloudFoundryClient,
-                                                                        Duration.ofMinutes(5),
-                                                                        job))
-                                                .doOnError(
-                                                        t -> {
-                                                            RouteEntity entity =
-                                                                    ResourceUtils.getEntity(route);
-                                                            LOGGER.error(
-                                                                    "Unable to delete route"
-                                                                            + " {}.{}:{}{}",
-                                                                    entity.getHost(),
-                                                                    domains.get(
-                                                                            entity.getDomainId()),
-                                                                    entity.getPort(),
-                                                                    entity.getPath(),
-                                                                    t);
-                                                        })));
+                                        .filter(
+                                                route -> {
+                                                    String domainId =
+                                                            route.getRelationships()
+                                                                    .getDomain()
+                                                                    .getData()
+                                                                    .getId();
+                                                    return nameFactory.isDomainName(
+                                                                    domains.get(domainId))
+                                                            || nameFactory.isApplicationName(
+                                                                    route.getHost())
+                                                            || nameFactory.isHostName(
+                                                                    route.getHost());
+                                                })
+                                        .flatMap(
+                                                route ->
+                                                        cloudFoundryClient
+                                                                .routesV3()
+                                                                .delete(
+                                                                        DeleteRouteRequest.builder()
+                                                                                .routeId(
+                                                                                        route
+                                                                                                .getId())
+                                                                                .build())
+                                                                .flatMap(
+                                                                        jobId ->
+                                                                                JobUtils
+                                                                                        .waitForCompletion(
+                                                                                                cloudFoundryClient,
+                                                                                                Duration
+                                                                                                        .ofMinutes(
+                                                                                                                5),
+                                                                                                jobId))
+                                                                .doOnError(
+                                                                        t ->
+                                                                                LOGGER.error(
+                                                                                        "Unable to"
+                                                                                            + " delete"
+                                                                                            + " route"
+                                                                                            + " {}.{}:{}{}",
+                                                                                        route
+                                                                                                .getHost(),
+                                                                                        domains.get(
+                                                                                                route.getRelationships()
+                                                                                                        .getDomain()
+                                                                                                        .getData()
+                                                                                                        .getId()),
+                                                                                        route
+                                                                                                .getPort(),
+                                                                                        route
+                                                                                                .getPath(),
+                                                                                        t))));
     }
 
     private static Flux<Void> cleanSecurityGroups(
@@ -771,18 +800,18 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> cleanServiceInstances(
             CloudFoundryClient cloudFoundryClient, NameFactory nameFactory, Version serverVersion) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .serviceInstances()
+                                        .serviceInstancesV3()
                                         .list(
                                                 ListServiceInstancesRequest.builder()
                                                         .page(page)
                                                         .build()))
+                .filter(serviceInstance -> ServiceInstanceType.MANAGED == serviceInstance.getType())
                 .filter(
                         serviceInstance ->
-                                nameFactory.isServiceInstanceName(
-                                        ResourceUtils.getEntity(serviceInstance).getName()))
+                                nameFactory.isServiceInstanceName(serviceInstance.getName()))
                 .delayUntil(
                         serviceInstance ->
                                 removeRouteAssociations(cloudFoundryClient, serviceInstance))
@@ -799,52 +828,29 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .flatMap(
                         serviceInstance ->
                                 cloudFoundryClient
-                                        .serviceInstances()
+                                        .serviceInstancesV3()
                                         .delete(
                                                 DeleteServiceInstanceRequest.builder()
-                                                        .async(true)
-                                                        .serviceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
+                                                        .serviceInstanceId(serviceInstance.getId())
                                                         .build())
                                         .flatMap(
-                                                response -> {
-                                                    Object entity = response.getEntity();
-                                                    if (entity instanceof JobEntity) {
-                                                        return JobUtils.waitForCompletion(
-                                                                cloudFoundryClient,
-                                                                Duration.ofMinutes(5),
-                                                                (JobEntity) response.getEntity());
-                                                    } else {
-                                                        return LastOperationUtils.waitForCompletion(
-                                                                Duration.ofMinutes(5),
-                                                                () ->
-                                                                        cloudFoundryClient
-                                                                                .serviceInstances()
-                                                                                .get(
-                                                                                        GetServiceInstanceRequest
-                                                                                                .builder()
-                                                                                                .serviceInstanceId(
-                                                                                                        ResourceUtils
-                                                                                                                .getId(
-                                                                                                                        serviceInstance))
-                                                                                                .build())
-                                                                                .map(
-                                                                                        r ->
-                                                                                                ResourceUtils
-                                                                                                        .getEntity(
-                                                                                                                r)
-                                                                                                        .getLastOperation()));
-                                                    }
-                                                })
+                                                jobId ->
+                                                        jobId.map(
+                                                                        id ->
+                                                                                JobUtils
+                                                                                        .waitForCompletion(
+                                                                                                cloudFoundryClient,
+                                                                                                Duration
+                                                                                                        .ofMinutes(
+                                                                                                                5),
+                                                                                                id))
+                                                                .orElse(Mono.empty()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to delete service instance"
                                                                         + " {}",
-                                                                ResourceUtils.getEntity(
-                                                                                serviceInstance)
-                                                                        .getName(),
+                                                                serviceInstance.getName(),
                                                                 t)));
     }
 
@@ -857,6 +863,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                         .list(ListDomainsRequest.builder().page(page).build()))
                 .filter(domain -> domain.getRelationships().getOrganization().getData() == null)
                 .filter(domain -> nameFactory.isDomainName(domain.getName()))
+                .delayUntil(domain -> unshareDomain(cloudFoundryClient, domain))
                 .flatMap(
                         domain ->
                                 cloudFoundryClient
@@ -887,6 +894,43 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                         .spaceQuotasV3()
                                         .list(ListSpaceQuotasRequest.builder().page(page).build()))
                 .filter(quota -> nameFactory.isQuotaDefinitionName(quota.getName()))
+                .delayUntil(
+                        quota ->
+                                Flux.fromIterable(
+                                                quota.getRelationships().getSpaces() != null
+                                                        ? quota.getRelationships()
+                                                                .getSpaces()
+                                                                .getData()
+                                                        : java.util.Collections.emptyList())
+                                        .flatMap(
+                                                space ->
+                                                        cloudFoundryClient
+                                                                .spaceQuotasV3()
+                                                                .remove(
+                                                                        RemoveSpaceQuotaRequest
+                                                                                .builder()
+                                                                                .spaceQuotaId(
+                                                                                        quota
+                                                                                                .getId())
+                                                                                .spaceId(
+                                                                                        space
+                                                                                                .getId())
+                                                                                .build())
+                                                                .doOnError(
+                                                                        t ->
+                                                                                LOGGER.error(
+                                                                                        "Unable to"
+                                                                                            + " remove"
+                                                                                            + " space"
+                                                                                            + " quota"
+                                                                                            + " {} from"
+                                                                                            + " space"
+                                                                                            + " {}",
+                                                                                        quota
+                                                                                                .getName(),
+                                                                                        space
+                                                                                                .getId(),
+                                                                                        t))))
                 .flatMap(
                         quota ->
                                 cloudFoundryClient
@@ -972,45 +1016,42 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> cleanUserProvidedServiceInstances(
             CloudFoundryClient cloudFoundryClient, NameFactory nameFactory) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .userProvidedServiceInstances()
+                                        .serviceInstancesV3()
                                         .list(
-                                                ListUserProvidedServiceInstancesRequest.builder()
+                                                ListServiceInstancesRequest.builder()
                                                         .page(page)
                                                         .build()))
                 .filter(
-                        userProvidedServiceInstance ->
-                                nameFactory.isServiceInstanceName(
-                                        ResourceUtils.getEntity(userProvidedServiceInstance)
-                                                .getName()))
+                        serviceInstance ->
+                                ServiceInstanceType.USER_PROVIDED == serviceInstance.getType())
+                .filter(
+                        serviceInstance ->
+                                nameFactory.isServiceInstanceName(serviceInstance.getName()))
                 .delayUntil(
-                        userProvidedServiceInstance ->
-                                removeRouteAssociations(
-                                        cloudFoundryClient, userProvidedServiceInstance))
+                        serviceInstance ->
+                                removeRouteAssociations(cloudFoundryClient, serviceInstance))
                 .delayUntil(
-                        userProvidedServiceInstance ->
+                        serviceInstance ->
                                 removeUserProvidedServiceInstanceServiceBindings(
-                                        cloudFoundryClient, userProvidedServiceInstance))
+                                        cloudFoundryClient, serviceInstance))
                 .flatMap(
-                        userProvidedServiceInstance ->
+                        serviceInstance ->
                                 cloudFoundryClient
-                                        .userProvidedServiceInstances()
+                                        .serviceInstancesV3()
                                         .delete(
-                                                DeleteUserProvidedServiceInstanceRequest.builder()
-                                                        .userProvidedServiceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        userProvidedServiceInstance))
+                                                DeleteServiceInstanceRequest.builder()
+                                                        .serviceInstanceId(serviceInstance.getId())
                                                         .build())
+                                        .then()
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to delete user provided"
                                                                         + " service instance {}",
-                                                                ResourceUtils.getEntity(
-                                                                                userProvidedServiceInstance)
-                                                                        .getName(),
+                                                                serviceInstance.getName(),
                                                                 t)));
     }
 
@@ -1133,105 +1174,71 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> removeRouteAssociations(
             CloudFoundryClient cloudFoundryClient, ServiceInstanceResource serviceInstance) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .serviceInstances()
-                                        .listRoutes(
-                                                ListServiceInstanceRoutesRequest.builder()
+                                        .serviceRouteBindingsV3()
+                                        .list(
+                                                ListServiceRouteBindingsRequest.builder()
+                                                        .serviceInstanceId(serviceInstance.getId())
                                                         .page(page)
-                                                        .serviceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
                                                         .build()))
                 .flatMap(
-                        route ->
+                        binding ->
                                 cloudFoundryClient
-                                        .serviceInstances()
-                                        .unbindRoute(
-                                                UnbindServiceInstanceRouteRequest.builder()
-                                                        .routeId(ResourceUtils.getId(route))
-                                                        .serviceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
+                                        .serviceRouteBindingsV3()
+                                        .delete(
+                                                DeleteServiceRouteBindingRequest.builder()
+                                                        .serviceRouteBindingId(binding.getId())
                                                         .build())
+                                        .flatMap(
+                                                response ->
+                                                        response.getJobId()
+                                                                .map(
+                                                                        jobId ->
+                                                                                JobUtils
+                                                                                        .waitForCompletion(
+                                                                                                cloudFoundryClient,
+                                                                                                Duration
+                                                                                                        .ofMinutes(
+                                                                                                                5),
+                                                                                                jobId))
+                                                                .orElse(Mono.empty()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to remove route binding"
                                                                         + " from {}",
-                                                                ResourceUtils.getEntity(
-                                                                                serviceInstance)
-                                                                        .getName(),
-                                                                t)));
-    }
-
-    private static Flux<Void> removeRouteAssociations(
-            CloudFoundryClient cloudFoundryClient,
-            UserProvidedServiceInstanceResource serviceInstance) {
-        return PaginationUtils.requestClientV2Resources(
-                        page ->
-                                cloudFoundryClient
-                                        .userProvidedServiceInstances()
-                                        .listRoutes(
-                                                ListUserProvidedServiceInstanceRoutesRequest
-                                                        .builder()
-                                                        .page(page)
-                                                        .userProvidedServiceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
-                                                        .build()))
-                .flatMap(
-                        route ->
-                                cloudFoundryClient
-                                        .userProvidedServiceInstances()
-                                        .removeRoute(
-                                                RemoveUserProvidedServiceInstanceRouteRequest
-                                                        .builder()
-                                                        .routeId(ResourceUtils.getId(route))
-                                                        .userProvidedServiceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
-                                                        .build())
-                                        .doOnError(
-                                                t ->
-                                                        LOGGER.error(
-                                                                "Unable to remove route binding"
-                                                                        + " from {}",
-                                                                ResourceUtils.getEntity(
-                                                                                serviceInstance)
-                                                                        .getName(),
+                                                                serviceInstance.getName(),
                                                                 t)));
     }
 
     private static Flux<Void> removeServiceInstanceServiceBindings(
             CloudFoundryClient cloudFoundryClient, ServiceInstanceResource serviceInstance) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .serviceInstances()
-                                        .listServiceBindings(
-                                                ListServiceInstanceServiceBindingsRequest.builder()
+                                        .serviceBindingsV3()
+                                        .list(
+                                                ListServiceBindingsRequest.builder()
                                                         .page(page)
-                                                        .serviceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
+                                                        .serviceInstanceId(serviceInstance.getId())
                                                         .build()))
                 .flatMap(
                         serviceBinding ->
-                                requestRemoveServiceBinding(
-                                                cloudFoundryClient,
-                                                ResourceUtils.getEntity(serviceBinding)
-                                                        .getApplicationId(),
-                                                ResourceUtils.getId(serviceBinding))
+                                cloudFoundryClient
+                                        .serviceBindingsV3()
+                                        .delete(
+                                                DeleteServiceBindingRequest.builder()
+                                                        .serviceBindingId(serviceBinding.getId())
+                                                        .build())
+                                        .then()
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to remove service binding"
                                                                         + " from {}",
-                                                                ResourceUtils.getEntity(
-                                                                                serviceInstance)
-                                                                        .getName(),
+                                                                serviceInstance.getName(),
                                                                 t)));
     }
 
@@ -1244,9 +1251,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                         .listServiceKeys(
                                                 ListServiceInstanceServiceKeysRequest.builder()
                                                         .page(page)
-                                                        .serviceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
+                                                        .serviceInstanceId(serviceInstance.getId())
                                                         .build()))
                 .flatMap(
                         serviceKey ->
@@ -1260,7 +1265,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
-                                                                "Unable to remove service binding"
+                                                                "Unable to remove service key"
                                                                         + " from {}",
                                                                 ResourceUtils.getEntity(serviceKey)
                                                                         .getName(),
@@ -1279,8 +1284,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                 .serviceInstancesV3()
                                 .listSharedSpacesRelationship(
                                         ListSharedSpacesRelationshipRequest.builder()
-                                                .serviceInstanceId(
-                                                        ResourceUtils.getId(serviceInstance))
+                                                .serviceInstanceId(serviceInstance.getId())
                                                 .build())
                                 .flatMapIterable(ListSharedSpacesRelationshipResponse::getData)
                                 .map(Relationship::getId)
@@ -1297,9 +1301,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                                                     + " service"
                                                                                     + " share from"
                                                                                     + " {}",
-                                                                                ResourceUtils
-                                                                                        .getEntity(
-                                                                                                serviceInstance)
+                                                                                serviceInstance
                                                                                         .getName(),
                                                                                 t))));
     }
@@ -1335,47 +1337,8 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Flux<Void> removeUserProvidedServiceInstanceServiceBindings(
-            CloudFoundryClient cloudFoundryClient,
-            UserProvidedServiceInstanceResource serviceInstance) {
-        return PaginationUtils.requestClientV2Resources(
-                        page ->
-                                cloudFoundryClient
-                                        .userProvidedServiceInstances()
-                                        .listServiceBindings(
-                                                ListUserProvidedServiceInstanceServiceBindingsRequest
-                                                        .builder()
-                                                        .page(page)
-                                                        .userProvidedServiceInstanceId(
-                                                                ResourceUtils.getId(
-                                                                        serviceInstance))
-                                                        .build()))
-                .flatMap(
-                        serviceBinding ->
-                                requestRemoveServiceBinding(
-                                                cloudFoundryClient,
-                                                ResourceUtils.getEntity(serviceBinding)
-                                                        .getApplicationId(),
-                                                ResourceUtils.getId(serviceBinding))
-                                        .doOnError(
-                                                t ->
-                                                        LOGGER.error(
-                                                                "Unable to remove service binding"
-                                                                        + " from {}",
-                                                                ResourceUtils.getEntity(
-                                                                                serviceInstance)
-                                                                        .getName(),
-                                                                t)));
-    }
-
-    private static Mono<Void> requestRemoveServiceBinding(
-            CloudFoundryClient cloudFoundryClient, String applicationId, String serviceBindingId) {
-        return cloudFoundryClient
-                .applicationsV2()
-                .removeServiceBinding(
-                        RemoveApplicationServiceBindingRequest.builder()
-                                .applicationId(applicationId)
-                                .serviceBindingId(serviceBindingId)
-                                .build());
+            CloudFoundryClient cloudFoundryClient, ServiceInstanceResource serviceInstance) {
+        return removeServiceInstanceServiceBindings(cloudFoundryClient, serviceInstance);
     }
 
     private static Mono<Void> requestUnshareServiceInstance(
@@ -1386,7 +1349,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .serviceInstancesV3()
                 .unshare(
                         UnshareServiceInstanceRequest.builder()
-                                .serviceInstanceId(ResourceUtils.getId(serviceInstance))
+                                .serviceInstanceId(serviceInstance.getId())
                                 .spaceId(spaceId)
                                 .build());
     }
@@ -1407,5 +1370,30 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 .build())
                                 .spaceId(spaceId)
                                 .build());
+    }
+
+    private static Flux<Void> unshareDomain(
+            CloudFoundryClient cloudFoundryClient, DomainResource domain) {
+        return Flux.fromIterable(
+                        domain.getRelationships().getSharedOrganizations() != null
+                                ? domain.getRelationships().getSharedOrganizations().getData()
+                                : java.util.Collections.emptyList())
+                .flatMap(
+                        org ->
+                                cloudFoundryClient
+                                        .domainsV3()
+                                        .unshare(
+                                                UnshareDomainRequest.builder()
+                                                        .domainId(domain.getId())
+                                                        .organizationId(org.getId())
+                                                        .build())
+                                        .doOnError(
+                                                t ->
+                                                        LOGGER.error(
+                                                                "Unable to unshare domain {} from"
+                                                                        + " org {}",
+                                                                domain.getName(),
+                                                                org.getId(),
+                                                                t)));
     }
 }
