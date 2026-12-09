@@ -67,7 +67,7 @@
         <jackson.version>2.23.0</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
         <jjwt.version>0.13.0</jjwt.version>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <wire.version>7.2.2</wire.version>
         <wire.plugin.version>3.0.2</wire.plugin.version>
         <spotless.version>3.12.0</spotless.version>
