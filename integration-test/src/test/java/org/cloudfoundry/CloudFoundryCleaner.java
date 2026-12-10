@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.function.Supplier;
 import javax.net.ssl.SSLException;
 import org.cloudfoundry.client.CloudFoundryClient;
-import org.cloudfoundry.client.v2.serviceinstances.ListServiceInstanceServiceKeysRequest;
-import org.cloudfoundry.client.v2.servicekeys.DeleteServiceKeyRequest;
 import org.cloudfoundry.client.v3.Metadata;
 import org.cloudfoundry.client.v3.Relationship;
 import org.cloudfoundry.client.v3.applications.Application;
@@ -55,6 +53,7 @@ import org.cloudfoundry.client.v3.securitygroups.DeleteSecurityGroupRequest;
 import org.cloudfoundry.client.v3.securitygroups.ListSecurityGroupsRequest;
 import org.cloudfoundry.client.v3.servicebindings.DeleteServiceBindingRequest;
 import org.cloudfoundry.client.v3.servicebindings.ListServiceBindingsRequest;
+import org.cloudfoundry.client.v3.servicebindings.ServiceBindingType;
 import org.cloudfoundry.client.v3.servicebrokers.DeleteServiceBrokerRequest;
 import org.cloudfoundry.client.v3.servicebrokers.ListServiceBrokersRequest;
 import org.cloudfoundry.client.v3.serviceinstances.DeleteServiceInstanceRequest;
@@ -102,7 +101,6 @@ import org.cloudfoundry.uaa.users.ListUsersRequest;
 import org.cloudfoundry.util.FluentMap;
 import org.cloudfoundry.util.JobUtils;
 import org.cloudfoundry.util.PaginationUtils;
-import org.cloudfoundry.util.ResourceUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
@@ -1249,31 +1247,36 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static Flux<Void> removeServiceKeys(
             CloudFoundryClient cloudFoundryClient, ServiceInstanceResource serviceInstance) {
-        return PaginationUtils.requestClientV2Resources(
+        return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
-                                        .serviceInstances()
-                                        .listServiceKeys(
-                                                ListServiceInstanceServiceKeysRequest.builder()
+                                        .serviceBindingsV3()
+                                        .list(
+                                                ListServiceBindingsRequest.builder()
                                                         .page(page)
                                                         .serviceInstanceId(serviceInstance.getId())
+                                                        .type(ServiceBindingType.KEY)
                                                         .build()))
                 .flatMap(
                         serviceKey ->
                                 cloudFoundryClient
-                                        .serviceKeys()
+                                        .serviceBindingsV3()
                                         .delete(
-                                                DeleteServiceKeyRequest.builder()
-                                                        .serviceKeyId(
-                                                                ResourceUtils.getId(serviceKey))
+                                                DeleteServiceBindingRequest.builder()
+                                                        .serviceBindingId(serviceKey.getId())
                                                         .build())
+                                        .flatMap(
+                                                jobId ->
+                                                        JobUtils.waitForCompletion(
+                                                                cloudFoundryClient,
+                                                                Duration.ofMinutes(5),
+                                                                jobId))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
                                                                 "Unable to remove service key"
                                                                         + " from {}",
-                                                                ResourceUtils.getEntity(serviceKey)
-                                                                        .getName(),
+                                                                serviceInstance.getName(),
                                                                 t)));
     }
 
