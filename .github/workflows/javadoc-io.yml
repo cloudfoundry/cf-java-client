@@ -1,0 +1,51 @@
+name: Publish Javadoc to javadoc.io
+
+# javadoc.io no longer picks up new releases by itself, see
+# https://github.com/maxcellent/javadoc.io/issues/252
+# This asks it to host the newest release of every major version from 5 on.
+# It reads the versions from Maven Central, so it covers releases from all branches.
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  upload:
+    if: github.repository == 'cloudfoundry/cf-java-client'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upload new releases
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl_retry() { curl --fail --silent --show-error --retry 3 --max-time 60 "$@"; }
+          failed=0
+
+          for artifact in cloudfoundry-client cloudfoundry-client-reactor cloudfoundry-operations cloudfoundry-util; do
+            metadata=$(curl_retry "https://repo1.maven.org/maven2/org/cloudfoundry/$artifact/maven-metadata.xml")
+            versions=$(echo "$metadata" | grep -oP '(?<=<version>)[^<]+' | grep -v SNAPSHOT | sort -V |
+              awk -F. '$1 >= 5 { newest[$1] = $0 } END { for (major in newest) print newest[major] }')
+            url="https://javadoc.io/versions/org.cloudfoundry/$artifact"
+
+            curl_retry -X POST --output /dev/null "$url/sync"
+            page=$(curl_retry "$url")
+
+            for version in $versions; do
+              if ! grep -qF "<td>$version</td>" <<< "$page"; then
+                echo "::error::$artifact $version is not listed on javadoc.io"
+                failed=1
+              elif grep -qF "value=\"$version\"" <<< "$page"; then
+                # Only versions that are not uploaded yet have a checkbox
+                echo "$artifact $version: uploading"
+                curl_retry -X POST --data-urlencode "versionId=$version" --output /dev/null "$url/upload"
+              else
+                echo "$artifact $version: already uploaded or in progress"
+              fi
+            done
+          done
+
+          exit $failed
