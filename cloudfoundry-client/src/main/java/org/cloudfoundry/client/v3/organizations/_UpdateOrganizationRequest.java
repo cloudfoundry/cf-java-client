@@ -38,6 +38,13 @@ abstract class _UpdateOrganizationRequest {
     abstract Metadata getMetadata();
 
     /**
+     * The name
+     */
+    @JsonProperty("name")
+    @Nullable
+    abstract String getName();
+
+    /**
      * The organization id
      */
     @JsonIgnore

@@ -26,6 +26,8 @@ import org.cloudfoundry.client.v3.spaces.CreateSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.CreateSpaceResponse;
 import org.cloudfoundry.client.v3.spaces.DeleteSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.DeleteUnmappedRoutesRequest;
+import org.cloudfoundry.client.v3.spaces.GetSpaceFeatureRequest;
+import org.cloudfoundry.client.v3.spaces.GetSpaceFeatureResponse;
 import org.cloudfoundry.client.v3.spaces.GetSpaceIsolationSegmentRequest;
 import org.cloudfoundry.client.v3.spaces.GetSpaceIsolationSegmentResponse;
 import org.cloudfoundry.client.v3.spaces.GetSpaceRequest;
@@ -33,6 +35,8 @@ import org.cloudfoundry.client.v3.spaces.GetSpaceResponse;
 import org.cloudfoundry.client.v3.spaces.ListSpacesRequest;
 import org.cloudfoundry.client.v3.spaces.ListSpacesResponse;
 import org.cloudfoundry.client.v3.spaces.SpacesV3;
+import org.cloudfoundry.client.v3.spaces.UpdateSpaceFeatureRequest;
+import org.cloudfoundry.client.v3.spaces.UpdateSpaceFeatureResponse;
 import org.cloudfoundry.client.v3.spaces.UpdateSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.UpdateSpaceResponse;
 import org.cloudfoundry.reactor.ConnectionContext;
@@ -129,6 +133,20 @@ public final class ReactorSpacesV3 extends AbstractClientV3Operations implements
     }
 
     @Override
+    public Mono<GetSpaceFeatureResponse> getFeature(GetSpaceFeatureRequest request) {
+        return get(
+                        request,
+                        GetSpaceFeatureResponse.class,
+                        builder ->
+                                builder.pathSegment(
+                                        "spaces",
+                                        request.getSpaceId(),
+                                        "features",
+                                        request.getFeatureName()))
+                .checkpoint();
+    }
+
+    @Override
     public Mono<GetSpaceIsolationSegmentResponse> getIsolationSegment(
             GetSpaceIsolationSegmentRequest request) {
         return get(
@@ -155,6 +173,20 @@ public final class ReactorSpacesV3 extends AbstractClientV3Operations implements
                         request,
                         UpdateSpaceResponse.class,
                         builder -> builder.pathSegment("spaces", request.getSpaceId()))
+                .checkpoint();
+    }
+
+    @Override
+    public Mono<UpdateSpaceFeatureResponse> updateFeature(UpdateSpaceFeatureRequest request) {
+        return patch(
+                        request,
+                        UpdateSpaceFeatureResponse.class,
+                        builder ->
+                                builder.pathSegment(
+                                        "spaces",
+                                        request.getSpaceId(),
+                                        "features",
+                                        request.getFeatureName()))
                 .checkpoint();
     }
 }

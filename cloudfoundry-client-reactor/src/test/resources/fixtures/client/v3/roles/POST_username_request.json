@@ -1,0 +1,16 @@
+{
+  "type": "organization_auditor",
+  "relationships": {
+    "user": {
+      "data": {
+        "username": "test-username",
+        "origin": "uaa"
+      }
+    },
+    "organization": {
+      "data": {
+        "guid": "test-organization-id"
+      }
+    }
+  }
+}

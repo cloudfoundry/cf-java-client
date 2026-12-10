@@ -634,4 +634,36 @@ class ReactorOrganizationsV3Test extends AbstractClientApiTest {
                 .expectComplete()
                 .verify(Duration.ofSeconds(5));
     }
+
+    @Test
+    void updateName() {
+        mockRequest(
+                InteractionContext.builder()
+                        .request(
+                                TestRequest.builder()
+                                        .method(PATCH)
+                                        .path("/organizations/test-organization-id")
+                                        .payload(
+                                                "fixtures/client/v3/organizations/PATCH_{id}_name_request.json")
+                                        .build())
+                        .response(
+                                TestResponse.builder()
+                                        .status(OK)
+                                        .payload(
+                                                "fixtures/client/v3/organizations/PATCH_{id}_response.json")
+                                        .build())
+                        .build());
+
+        this.organizations
+                .update(
+                        UpdateOrganizationRequest.builder()
+                                .organizationId("test-organization-id")
+                                .name("my-organization")
+                                .build())
+                .map(UpdateOrganizationResponse::getName)
+                .as(StepVerifier::create)
+                .expectNext("my-organization")
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
 }
