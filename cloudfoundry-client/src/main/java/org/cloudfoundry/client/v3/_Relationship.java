@@ -35,18 +35,4 @@ abstract class _Relationship {
     @Nullable
     abstract String getId();
 
-    /**
-     * The origin of the user, only used together with the username
-     */
-    @JsonProperty("origin")
-    @Nullable
-    abstract String getOrigin();
-
-    /**
-     * The username, can be used instead of the id to identify a user when creating a role
-     */
-    @JsonProperty("username")
-    @Nullable
-    abstract String getUsername();
-
 }
