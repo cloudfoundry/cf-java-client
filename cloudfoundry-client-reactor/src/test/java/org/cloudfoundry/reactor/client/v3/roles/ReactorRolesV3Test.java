@@ -39,6 +39,8 @@ import org.cloudfoundry.client.v3.roles.ListRolesResponse;
 import org.cloudfoundry.client.v3.roles.RoleRelationships;
 import org.cloudfoundry.client.v3.roles.RoleResource;
 import org.cloudfoundry.client.v3.roles.RoleType;
+import org.cloudfoundry.client.v3.roles.UserRelationship;
+import org.cloudfoundry.client.v3.roles.UserRelationshipData;
 import org.cloudfoundry.reactor.InteractionContext;
 import org.cloudfoundry.reactor.TestRequest;
 import org.cloudfoundry.reactor.TestResponse;
@@ -402,9 +404,10 @@ class ReactorRolesV3Test extends AbstractClientApiTest {
                                 .relationships(
                                         RoleRelationships.builder()
                                                 .user(
-                                                        ToOneRelationship.builder()
+                                                        UserRelationship.builder()
                                                                 .data(
-                                                                        Relationship.builder()
+                                                                        UserRelationshipData
+                                                                                .builder()
                                                                                 .username(
                                                                                         "test-username")
                                                                                 .origin("uaa")

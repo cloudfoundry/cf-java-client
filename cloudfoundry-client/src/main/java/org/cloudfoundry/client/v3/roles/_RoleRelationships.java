@@ -19,6 +19,7 @@ package org.cloudfoundry.client.v3.roles;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import org.cloudfoundry.Nullable;
+import org.cloudfoundry.client.v3.Relationship;
 import org.cloudfoundry.client.v3.ToOneRelationship;
 import org.immutables.value.Value;
 
@@ -47,6 +48,39 @@ abstract class _RoleRelationships {
      * The user relationship
      */
     @JsonProperty("user")
-    abstract ToOneRelationship getUser();
+    abstract UserRelationship getUser();
+
+    /**
+     * Parent of the generated builder, keeps the previous signature of {@code user}
+     */
+    abstract static class Builder {
+
+        /**
+         * Sets the user relationship.
+         *
+         * @param user the relationship to the user
+         * @return this builder
+         */
+        public abstract RoleRelationships.Builder user(UserRelationship user);
+
+        /**
+         * Sets the user relationship.
+         *
+         * @param user the relationship to the user
+         * @return this builder
+         * @deprecated use {@link #user(UserRelationship)}
+         */
+        @Deprecated
+        public RoleRelationships.Builder user(ToOneRelationship user) {
+            Relationship data = user.getData();
+            return user(
+                    UserRelationship.builder()
+                            .data(
+                                    data == null
+                                            ? null
+                                            : UserRelationshipData.builder().id(data.getId()).build())
+                            .build());
+        }
+    }
 
 }

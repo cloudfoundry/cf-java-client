@@ -16,6 +16,7 @@
 
 package org.cloudfoundry.client.v3.roles;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.cloudfoundry.client.v3.Relationship;
@@ -197,5 +198,23 @@ class CreateRoleRequestTest {
                                                 .build())
                                 .build())
                 .build();
+    }
+
+    @Test
+    void deprecatedUserMethodRedirectsToUserRelationship() {
+        RoleRelationships relationships =
+                RoleRelationships.builder()
+                        .user(
+                                ToOneRelationship.builder()
+                                        .data(Relationship.builder().id("test-user-id").build())
+                                        .build())
+                        .build();
+
+        assertEquals("test-user-id", relationships.getUser().getData().getId());
+        assertEquals(
+                UserRelationship.builder()
+                        .data(UserRelationshipData.builder().id("test-user-id").build())
+                        .build(),
+                relationships.getUser());
     }
 }
