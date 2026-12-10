@@ -232,7 +232,8 @@ public final class ServiceBrokerUtils {
                                                         .space(
                                                                 ToOneRelationship.builder()
                                                                         .data(
-                                                                                Relationship.builder()
+                                                                                Relationship
+                                                                                        .builder()
                                                                                         .id(
                                                                                                 applicationMetadata
                                                                                                         .spaceId)

@@ -735,9 +735,8 @@ public final class ServicesTest extends AbstractIntegrationTest {
         return cloudFoundryOperations.services().listInstances();
     }
 
-    private static Flux<ServiceInstanceResource>
-            requestListUserProvidedServiceInstances(
-                    CloudFoundryClient cloudFoundryClient, String serviceInstanceName) {
+    private static Flux<ServiceInstanceResource> requestListUserProvidedServiceInstances(
+            CloudFoundryClient cloudFoundryClient, String serviceInstanceName) {
         return PaginationUtils.requestClientV3Resources(
                 page ->
                         cloudFoundryClient
