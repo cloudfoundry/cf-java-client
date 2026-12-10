@@ -309,8 +309,11 @@ public class IntegrationTestConfiguration {
     }
 
     @Bean
-    CloudFoundryVersionConditionalRule cloudFoundryVersionConditionalRule(Version serverVersion) {
-        return new CloudFoundryVersionConditionalRule(serverVersion);
+    CloudFoundryVersionConditionalRule cloudFoundryVersionConditionalRule(
+            @Qualifier("admin") CloudFoundryClient cloudFoundryClient) {
+        return new CloudFoundryVersionConditionalRule(
+                serverVersionV2(cloudFoundryClient).blockOptional(),
+                serverVersionV3(cloudFoundryClient).block());
     }
 
     @Bean
@@ -525,6 +528,24 @@ public class IntegrationTestConfiguration {
                 .doOnSubscribe(s -> this.logger.debug(">> CLOUD FOUNDRY VERSION <<"))
                 .doOnSuccess(r -> this.logger.debug("<< CLOUD FOUNDRY VERSION >>"))
                 .block();
+    }
+
+    private static Mono<Version> serverVersionV2(CloudFoundryClient cloudFoundryClient) {
+        return cloudFoundryClient
+                .info()
+                .get(GetInfoRequest.builder().build())
+                .flatMap(
+                        response -> {
+                            String version = response.getApiVersion();
+                            if (version == null || version.isEmpty()) {
+                                return Mono.empty();
+                            }
+                            return Mono.just(Version.valueOf(version));
+                        })
+                // A server that has the V2 API removed instead of disabled answers with a 404
+                .onErrorResume(
+                        AbstractCloudFoundryException.class,
+                        e -> e.getStatusCode() == 404 ? Mono.empty() : Mono.error(e));
     }
 
     private static Mono<Version> serverVersionV3(CloudFoundryClient cloudFoundryClient) {

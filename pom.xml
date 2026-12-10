@@ -61,23 +61,37 @@
         <dependencies.version>3.2.1</dependencies.version>
 
         <commons-compress.version>1.28.0</commons-compress.version>
-        <commons-lang3.version>3.20.0</commons-lang3.version>
-        <evo-inflector.version>1.3</evo-inflector.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <evo-inflector.version>2.0</evo-inflector.version>
         <immutables.version>2.12.2</immutables.version>
-        <jackson.version>2.19.0</jackson.version>
+        <jackson.version>2.23.0</jackson.version>
         <java-semver.version>0.10.2</java-semver.version>
-        <jjwt.version>0.12.7</jjwt.version>
-        <junit-jupiter.version>5.14.4</junit-jupiter.version>
-        <mockito.version>5.8.0</mockito.version>
-        <snakeyaml.version>2.4</snakeyaml.version>
-        <wire.version>4.9.1</wire.version>
+        <jjwt.version>0.13.0</jjwt.version>
+        <kotlin.version>2.5.0</kotlin.version>
+        <wire.version>7.2.2</wire.version>
         <wire.plugin.version>3.0.2</wire.plugin.version>
-        <spotless.version>2.44.4</spotless.version>
-        <resilience4j.version>1.7.0</resilience4j.version>
+        <spotless.version>3.12.0</spotless.version>
+        <resilience4j.version>2.4.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Must precede spring-boot-dependencies so these versions win over its jackson-bom -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Must precede spring-boot-dependencies: Wire's runtime needs a Kotlin 2 stdlib, Spring Boot 3.2 would pin 1.9.x -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-bom</artifactId>
+                <version>${kotlin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -133,21 +147,6 @@
                 <artifactId>value</artifactId>
                 <version>${immutables.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-annotations</artifactId>
-            <version>${jackson.version}</version>
-            </dependency>
        </dependencies>
     </dependencyManagement>
 
@@ -170,7 +169,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.14.0</version>
+                    <version>3.16.0</version>
                     <configuration>
                         <!-- Fork is required so the -J add-opens flag below reaches javac. Without it the
                              Immutables annotation processor generates broken code on JDK 17+.
@@ -191,12 +190,12 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
-                    <version>3.4.2</version>
+                    <version>3.5.1</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-deploy-plugin</artifactId>
-                    <version>3.1.4</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -223,7 +222,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
-                    <version>3.3.1</version>
+                    <version>3.4.0</version>
                     <executions>
                         <execution>
                             <id>attach-sources</id>
@@ -236,7 +235,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>3.5.3</version>
+                    <version>3.6.1</version>
                     <configuration>
                         <runOrder>random</runOrder>
                     </configuration>
@@ -248,7 +247,7 @@
             <plugin>
                 <groupId>org.jfrog.buildinfo</groupId>
                 <artifactId>artifactory-maven-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>3.7.1</version>
                 <inherited>false</inherited>
                 <executions>
                     <execution>
@@ -272,7 +271,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
-                <version>3.2.7</version>
+                <version>3.2.8</version>
                 <executions>
                     <execution>
                         <id>sign-artifacts</id>
