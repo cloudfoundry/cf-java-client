@@ -53,7 +53,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void createLdapSimpleBind() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -108,7 +108,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void createOAuth() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -150,7 +150,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void createSaml() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -223,7 +223,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void delete() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -253,7 +253,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void get() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -280,7 +280,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
     public void list() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String name = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
@@ -308,7 +308,7 @@ public final class IdentityProvidersTest extends AbstractIntegrationTest {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
         String oldName = this.nameFactory.getIdentityProviderName();
         String newName = this.nameFactory.getIdentityProviderName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.userId
                 .flatMap(
