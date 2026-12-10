@@ -69,7 +69,7 @@ jobs:
           # Preview runs deploy the latest capi chart instead.
           # Keep capi-version in sync with SUPPORTED_API_VERSION_V3 in CloudFoundryClient.java.
           - api: v3
-            kind-deployment-ref: 6b6882c54a23bfd23982299052ae681f481ad231 # main, 2026-11-13
+            kind-deployment-ref: 8d77d5b770a20e9c8793e21e38091ada3fdb14a8 # v0.27.0
             capi-version: 1.252.1-1
             test-selection: -DexcludedGroups=v2
             skip-v2-tests: 'true'
