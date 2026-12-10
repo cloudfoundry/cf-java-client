@@ -112,6 +112,11 @@
                     <sourceFileExcludes>
                         <exclude>org/cloudfoundry/dropsonde/events/*</exclude>
                     </sourceFileExcludes>
+                    <!-- Since 3.12.0, legacyMode passes no -sourcepath, so javadoc cannot resolve the excluded Wire types without it -->
+                    <additionalOptions>
+                        <additionalOption>-sourcepath</additionalOption>
+                        <additionalOption>'${project.build.sourceDirectory}${path.separator}${project.build.directory}/generated-sources/wire${path.separator}${project.build.directory}/generated-sources/annotations'</additionalOption>
+                    </additionalOptions>
                 </configuration>
             </plugin>
             <plugin>
