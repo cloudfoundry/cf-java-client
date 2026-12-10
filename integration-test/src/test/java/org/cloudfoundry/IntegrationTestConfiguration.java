@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import org.cloudfoundry.client.CloudFoundryClient;
 import org.cloudfoundry.client.GetRootRequest;
+import org.cloudfoundry.client.v2.info.GetInfoRequest;
 import org.cloudfoundry.client.v3.Relationship;
 import org.cloudfoundry.client.v3.ToOneRelationship;
 import org.cloudfoundry.client.v3.organizations.CreateOrganizationRequest;
