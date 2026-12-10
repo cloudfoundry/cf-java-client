@@ -302,7 +302,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete buildpack "
+                                                                        + buildpack.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -590,7 +592,10 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete organization quota"
+                                                                        + " definition "
+                                                                        + quota.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -624,7 +629,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete organization "
+                                                                        + organization.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -656,7 +663,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete private domain "
+                                                                        + domain.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -711,7 +720,19 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                                                                 Duration
                                                                                                         .ofMinutes(
                                                                                                                 5),
-                                                                                                jobId))
+                                                                                                jobId,
+                                                                                                "delete"
+                                                                                                    + " route"
+                                                                                                    + " "
+                                                                                                        + route
+                                                                                                                .getHost()
+                                                                                                        + "."
+                                                                                                        + domains
+                                                                                                                .get(
+                                                                                                                        route.getRelationships()
+                                                                                                                                .getDomain()
+                                                                                                                                .getData()
+                                                                                                                                .getId())))
                                                                 .doOnError(
                                                                         t ->
                                                                                 LOGGER.error(
@@ -757,7 +778,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete security group "
+                                                                        + securityGroup.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -791,7 +814,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete service broker "
+                                                                        + serviceBroker.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -846,7 +871,13 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                                                                 Duration
                                                                                                         .ofMinutes(
                                                                                                                 5),
-                                                                                                id))
+                                                                                                id,
+                                                                                                "delete"
+                                                                                                    + " service"
+                                                                                                    + " instance"
+                                                                                                    + " "
+                                                                                                        + serviceInstance
+                                                                                                                .getName()))
                                                                 .orElse(Mono.empty()))
                                         .doOnError(
                                                 t ->
@@ -880,7 +911,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete shared domain "
+                                                                        + domain.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -947,7 +980,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete space quota definition "
+                                                                        + quota.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -984,7 +1019,8 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete space " + space.getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -1226,6 +1262,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 ListServiceBindingsRequest.builder()
                                                         .page(page)
                                                         .serviceInstanceId(serviceInstance.getId())
+                                                        .type(ServiceBindingType.APPLICATION)
                                                         .build()))
                 .flatMap(
                         serviceBinding ->
@@ -1270,7 +1307,14 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         JobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
-                                                                jobId))
+                                                                jobId,
+                                                                "delete service key "
+                                                                        + serviceKey.getId()
+                                                                        + " (name: "
+                                                                        + serviceKey.getName()
+                                                                        + ") from service instance "
+                                                                        + serviceInstance
+                                                                                .getName()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
