@@ -67,6 +67,14 @@ public interface SpacesV3 {
     Mono<GetSpaceResponse> get(GetSpaceRequest request);
 
     /**
+     * Makes the <a href="https://v3-apidocs.cloudfoundry.org/index.html#get-a-space-feature">Get Space Feature</a> request
+     *
+     * @param request the Get Space Feature request
+     * @return the response from the Get Space Feature request
+     */
+    Mono<GetSpaceFeatureResponse> getFeature(GetSpaceFeatureRequest request);
+
+    /**
      * Makes the <a href="https://v3-apidocs.cloudfoundry.org/version/release-candidate/index.html#get-assigned-isolation-segment">Get Assigned Isolation Segment</a> request
      *
      * @param request the Get Assigned Isolation Segment request
@@ -90,4 +98,12 @@ public interface SpacesV3 {
      * @return the response from the Update Space request
      */
     Mono<UpdateSpaceResponse> update(UpdateSpaceRequest request);
+
+    /**
+     * Makes the <a href="https://v3-apidocs.cloudfoundry.org/index.html#update-space-features">Update Space Feature</a> request
+     *
+     * @param request the Update Space Feature request
+     * @return the response from the Update Space Feature request
+     */
+    Mono<UpdateSpaceFeatureResponse> updateFeature(UpdateSpaceFeatureRequest request);
 }
