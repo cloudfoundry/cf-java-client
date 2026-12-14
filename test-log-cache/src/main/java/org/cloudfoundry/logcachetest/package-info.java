@@ -15,14 +15,13 @@
  */
 
 @Value.Style(
-    add = "*",
-    defaults = @Value.Immutable(copy = false),
-    depluralize = true,
-    jdkOnly = true,
-    put = "*",
-    typeAbstract = "_*",
-    typeImmutable = "*"
-)
+        add = "*",
+        defaults = @Value.Immutable(copy = false),
+        depluralize = true,
+        jdkOnly = true,
+        put = "*",
+        typeAbstract = "_*",
+        typeImmutable = "*")
 package org.cloudfoundry.logcachetest;
 
 import org.immutables.value.Value;

@@ -16,8 +16,11 @@
 
 package org.cloudfoundry.util;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_SMART_NULLS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
@@ -136,6 +139,58 @@ final class PaginationUtilsTest {
                 .as(StepVerifier::create)
                 .expectComplete()
                 .verify(Duration.ofSeconds(1));
+    }
+
+    @Test
+    void requestUaaResourcesEmptyZeroItemsPerPage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsersEmpty(users, 1, 0);
+
+        PaginationUtils.requestUaaResources(
+                        startIndex ->
+                                users.list(
+                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+                .as(StepVerifier::create)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesSinglePage() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsers(users, 1, 100, 1);
+
+        PaginationUtils.requestUaaResources(
+                        startIndex ->
+                                users.list(
+                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+                .as(StepVerifier::create)
+                .expectNextCount(1)
+                .expectComplete()
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
+    }
+
+    @Test
+    void requestUaaResourcesZeroItemsPerPageWithResults() {
+        Users users = mock(Users.class, RETURNS_SMART_NULLS);
+
+        requestListUsers(users, 1, 0, 5);
+
+        PaginationUtils.requestUaaResources(
+                        startIndex ->
+                                users.list(
+                                        ListUsersRequest.builder().startIndex(startIndex).build()))
+                .as(StepVerifier::create)
+                .expectError(IllegalStateException.class)
+                .verify(Duration.ofSeconds(1));
+
+        verify(users, times(1)).list(any());
     }
 
     private static void requestListPackages(Packages packages, Integer page, Integer totalPages) {

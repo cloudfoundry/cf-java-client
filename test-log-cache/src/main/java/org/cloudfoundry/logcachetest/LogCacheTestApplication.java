@@ -40,31 +40,31 @@ public class LogCacheTestApplication {
     }
 
     @RequestMapping("/counter")
-    public String counter(@RequestParam("name") String name, @RequestParam("delta") Long delta) throws Exception {
-        final String json = this.objectMapper.writeValueAsString(Counter.builder()
-            .name(name)
-            .delta(delta)
-            .build());
+    public String counter(@RequestParam("name") String name, @RequestParam("delta") Long delta)
+            throws Exception {
+        final String json =
+                this.objectMapper.writeValueAsString(
+                        Counter.builder().name(name).delta(delta).build());
         System.out.println(json);
         return json;
     }
 
     @RequestMapping("/event")
-    public String event(@RequestParam("title") String title, @RequestParam("body") String body) throws Exception {
-        final String json = this.objectMapper.writeValueAsString(Event.builder()
-            .title(title)
-            .body(body)
-            .build());
+    public String event(@RequestParam("title") String title, @RequestParam("body") String body)
+            throws Exception {
+        final String json =
+                this.objectMapper.writeValueAsString(
+                        Event.builder().title(title).body(body).build());
         System.out.println(json);
         return json;
     }
 
     @RequestMapping("/gauge")
-    public String gauge(@RequestParam("name") String name, @RequestParam("value") Double value) throws Exception {
-        final String json = this.objectMapper.writeValueAsString(Gauge.builder()
-            .name(name)
-            .value(value)
-            .build());
+    public String gauge(@RequestParam("name") String name, @RequestParam("value") Double value)
+            throws Exception {
+        final String json =
+                this.objectMapper.writeValueAsString(
+                        Gauge.builder().name(name).value(value).build());
         System.out.println(json);
         return json;
     }
@@ -77,9 +77,9 @@ public class LogCacheTestApplication {
 
     @RequestMapping("/test")
     public String test() {
-        final String output = "{\"type\":\"event\",\"title\":\"Test Title\",\"body\":\"Test Body\"}";
+        final String output =
+                "{\"type\":\"event\",\"title\":\"Test Title\",\"body\":\"Test Body\"}";
         System.out.println(output);
         return output;
     }
-
 }
