@@ -38,7 +38,7 @@ public final class IdentityZonesTest extends AbstractIntegrationTest {
     @Test
     public void create() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         this.uaaClient
                 .identityZones()
@@ -59,7 +59,7 @@ public final class IdentityZonesTest extends AbstractIntegrationTest {
     @Test
     public void delete() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         getIdentityZoneId(this.uaaClient, identityZoneName, subdomainName)
                 .flatMap(
@@ -81,7 +81,7 @@ public final class IdentityZonesTest extends AbstractIntegrationTest {
     @Test
     public void get() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         getIdentityZoneId(this.uaaClient, identityZoneName, subdomainName)
                 .flatMap(
@@ -102,7 +102,7 @@ public final class IdentityZonesTest extends AbstractIntegrationTest {
     @Test
     public void list() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
-        String subdomainName = this.nameFactory.getDomainName();
+        String subdomainName = this.nameFactory.getName("test-subdomain-");
 
         requestCreateIdentityZone(this.uaaClient, identityZoneName, subdomainName)
                 .then(
@@ -120,8 +120,8 @@ public final class IdentityZonesTest extends AbstractIntegrationTest {
     @Test
     public void update() {
         String identityZoneName = this.nameFactory.getIdentityZoneName();
-        String baseSubdomainName = this.nameFactory.getDomainName();
-        String newSubdomainName = this.nameFactory.getDomainName();
+        String baseSubdomainName = this.nameFactory.getName("test-subdomain-");
+        String newSubdomainName = this.nameFactory.getName("test-subdomain-");
 
         getIdentityZoneId(this.uaaClient, identityZoneName, baseSubdomainName)
                 .flatMap(

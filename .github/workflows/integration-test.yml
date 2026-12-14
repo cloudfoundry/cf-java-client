@@ -60,7 +60,7 @@ jobs:
           # these older charts any more (their capi values schema changed with 1.249.1-1).
           # Keep capi-version in sync with SUPPORTED_API_VERSION (2.299.0) in CloudFoundryClient.java.
           - api: v2
-            kind-deployment-ref: b42a88a35756595bd4108d2b525ded5b014a9515 # v0.26.0
+            kind-deployment-ref: 8c6aea5d4f0bdad809592d1a96553d18c80e7df1 # cf-java-client, v0.26.0 + Istio repo fix
             capi-version: 1.249.0
             test-selection: -Dgroups=v2
             skip-v2-tests: 'false'
@@ -69,7 +69,7 @@ jobs:
           # Preview runs deploy the latest capi chart instead.
           # Keep capi-version in sync with SUPPORTED_API_VERSION_V3 in CloudFoundryClient.java.
           - api: v3
-            kind-deployment-ref: 6b6882c54a23bfd23982299052ae681f481ad231 # main, 2026-11-13
+            kind-deployment-ref: 8d77d5b770a20e9c8793e21e38091ada3fdb14a8 # v0.27.0
             capi-version: 1.252.1-1
             test-selection: -DexcludedGroups=v2
             skip-v2-tests: 'true'
@@ -108,8 +108,8 @@ jobs:
               version: $CAPI_VERSION
           EOF
       # Every job gets its own Cloud Foundry on KinD, so the matrix can run in parallel.
-      # The action of kind-deployment main also deploys v0.26.0 (ref), but unlike the v0.26.0 one, it
-      # masks the generated admin credentials, which the step logs show otherwise.
+      # The action of kind-deployment main also deploys the v0.26.0 based ref of the v2 job. Unlike the
+      # v0.26.0 one, it masks the generated admin credentials, which the step logs show otherwise.
       - name: Set up Cloud Foundry
         uses: cloudfoundry/kind-deployment/.github/actions/setup-cf@aff266501acd589ac49501c60162e1b8fafcef1b # main, 2026-11-13
         with:
