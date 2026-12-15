@@ -115,7 +115,8 @@ final class DefaultConnectionContextTest extends AbstractRestTest {
         HttpClient client = ctx.getHttpClient();
         assertThat(client.configuration().isSecure()).isEqualTo(true);
 
-        InetSocketAddress addr = client.configuration().proxyProviderSupplier().get().getAddress().get();
+        InetSocketAddress addr =
+                client.configuration().proxyProviderSupplier().get().getAddress().get();
         assertThat(addr.getHostName()).isEqualTo("proxy.example.com");
         assertThat(addr.getPort()).isEqualTo(8080);
         assertThat(client.configuration().proxyProviderSupplier().get().getType())
