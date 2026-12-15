@@ -39,6 +39,8 @@ import org.cloudfoundry.client.v3.roles.ListRolesResponse;
 import org.cloudfoundry.client.v3.roles.RoleRelationships;
 import org.cloudfoundry.client.v3.roles.RoleResource;
 import org.cloudfoundry.client.v3.roles.RoleType;
+import org.cloudfoundry.client.v3.roles.UserRelationship;
+import org.cloudfoundry.client.v3.roles.UserRelationshipData;
 import org.cloudfoundry.reactor.InteractionContext;
 import org.cloudfoundry.reactor.TestRequest;
 import org.cloudfoundry.reactor.TestResponse;
@@ -373,6 +375,57 @@ class ReactorRolesV3Test extends AbstractClientApiTest {
                                                                 .build())
                                                 .build())
                                 .build())
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void createByUsername() {
+        mockRequest(
+                InteractionContext.builder()
+                        .request(
+                                TestRequest.builder()
+                                        .method(POST)
+                                        .path("/roles")
+                                        .payload(
+                                                "fixtures/client/v3/roles/POST_username_request.json")
+                                        .build())
+                        .response(
+                                TestResponse.builder()
+                                        .status(CREATED)
+                                        .payload("fixtures/client/v3/roles/POST_response.json")
+                                        .build())
+                        .build());
+
+        this.roles
+                .create(
+                        CreateRoleRequest.builder()
+                                .type(RoleType.ORGANIZATION_AUDITOR)
+                                .relationships(
+                                        RoleRelationships.builder()
+                                                .user(
+                                                        UserRelationship.builder()
+                                                                .data(
+                                                                        UserRelationshipData
+                                                                                .builder()
+                                                                                .username(
+                                                                                        "test-username")
+                                                                                .origin("uaa")
+                                                                                .build())
+                                                                .build())
+                                                .organization(
+                                                        ToOneRelationship.builder()
+                                                                .data(
+                                                                        Relationship.builder()
+                                                                                .id(
+                                                                                        "test-organization-id")
+                                                                                .build())
+                                                                .build())
+                                                .build())
+                                .build())
+                .map(CreateRoleResponse::getId)
+                .as(StepVerifier::create)
+                .expectNext("40557c70-d1bd-4976-a2ab-a85f5e882418")
                 .expectComplete()
                 .verify(Duration.ofSeconds(5));
     }
