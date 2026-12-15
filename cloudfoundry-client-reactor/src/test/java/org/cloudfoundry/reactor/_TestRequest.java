@@ -61,7 +61,9 @@ abstract class _TestRequest {
 
         assertThat(request.getHeader(HttpHeaderNames.TRANSFER_ENCODING.toString())).as("Does not have Transfer-Encoding header").isNull();
 
-        if (!HttpMethod.GET.toString().equals(request.getMethod())) {
+        // Newer Netty versions no longer send "Content-Length: 0" on DELETE requests without a body
+        if (!HttpMethod.GET.toString().equals(request.getMethod())
+                && !HttpMethod.DELETE.toString().equals(request.getMethod())) {
             assertThat(request.getHeader(HttpHeaderNames.CONTENT_LENGTH.toString())).as("Has Content-Length header").isNotNull();
         }
 
