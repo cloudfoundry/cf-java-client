@@ -1,0 +1,5 @@
+{
+  "name": "ssh",
+  "description": "Enable SSHing into apps in the space.",
+  "enabled": false
+}

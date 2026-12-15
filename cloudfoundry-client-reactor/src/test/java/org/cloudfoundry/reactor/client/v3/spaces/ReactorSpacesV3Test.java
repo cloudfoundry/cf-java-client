@@ -36,6 +36,8 @@ import org.cloudfoundry.client.v3.spaces.CreateSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.CreateSpaceResponse;
 import org.cloudfoundry.client.v3.spaces.DeleteSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.DeleteUnmappedRoutesRequest;
+import org.cloudfoundry.client.v3.spaces.GetSpaceFeatureRequest;
+import org.cloudfoundry.client.v3.spaces.GetSpaceFeatureResponse;
 import org.cloudfoundry.client.v3.spaces.GetSpaceIsolationSegmentRequest;
 import org.cloudfoundry.client.v3.spaces.GetSpaceIsolationSegmentResponse;
 import org.cloudfoundry.client.v3.spaces.GetSpaceRequest;
@@ -44,6 +46,8 @@ import org.cloudfoundry.client.v3.spaces.ListSpacesRequest;
 import org.cloudfoundry.client.v3.spaces.ListSpacesResponse;
 import org.cloudfoundry.client.v3.spaces.SpaceRelationships;
 import org.cloudfoundry.client.v3.spaces.SpaceResource;
+import org.cloudfoundry.client.v3.spaces.UpdateSpaceFeatureRequest;
+import org.cloudfoundry.client.v3.spaces.UpdateSpaceFeatureResponse;
 import org.cloudfoundry.client.v3.spaces.UpdateSpaceRequest;
 import org.cloudfoundry.client.v3.spaces.UpdateSpaceResponse;
 import org.cloudfoundry.reactor.InteractionContext;
@@ -427,6 +431,77 @@ class ReactorSpacesV3Test extends AbstractClientApiTest {
                                                 .href(
                                                         "https://api.example.org/v3/spaces/885735b5-aea4-4cf5-8e44-961af0e41920")
                                                 .build())
+                                .build())
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void getFeature() {
+        mockRequest(
+                InteractionContext.builder()
+                        .request(
+                                TestRequest.builder()
+                                        .method(GET)
+                                        .path("/spaces/test-space-id/features/ssh")
+                                        .build())
+                        .response(
+                                TestResponse.builder()
+                                        .status(OK)
+                                        .payload(
+                                                "fixtures/client/v3/spaces/GET_{id}_features_ssh_response.json")
+                                        .build())
+                        .build());
+
+        this.spaces
+                .getFeature(
+                        GetSpaceFeatureRequest.builder()
+                                .spaceId("test-space-id")
+                                .featureName("ssh")
+                                .build())
+                .as(StepVerifier::create)
+                .expectNext(
+                        GetSpaceFeatureResponse.builder()
+                                .name("ssh")
+                                .description("Enable SSHing into apps in the space.")
+                                .enabled(true)
+                                .build())
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void updateFeature() {
+        mockRequest(
+                InteractionContext.builder()
+                        .request(
+                                TestRequest.builder()
+                                        .method(PATCH)
+                                        .path("/spaces/test-space-id/features/ssh")
+                                        .payload(
+                                                "fixtures/client/v3/spaces/PATCH_{id}_features_ssh_request.json")
+                                        .build())
+                        .response(
+                                TestResponse.builder()
+                                        .status(OK)
+                                        .payload(
+                                                "fixtures/client/v3/spaces/PATCH_{id}_features_ssh_response.json")
+                                        .build())
+                        .build());
+
+        this.spaces
+                .updateFeature(
+                        UpdateSpaceFeatureRequest.builder()
+                                .spaceId("test-space-id")
+                                .featureName("ssh")
+                                .enabled(false)
+                                .build())
+                .as(StepVerifier::create)
+                .expectNext(
+                        UpdateSpaceFeatureResponse.builder()
+                                .name("ssh")
+                                .description("Enable SSHing into apps in the space.")
+                                .enabled(false)
                                 .build())
                 .expectComplete()
                 .verify(Duration.ofSeconds(5));
