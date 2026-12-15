@@ -33,14 +33,15 @@ import org.immutables.value.Value;
 abstract class _Current {
 
     /**
-     * The number of configured limiter mappings
+     * The number of configured limiter mappings.
+     * Only present if status is "ACTIVE" and limiters are configured.
      */
     @JsonProperty("limiterMappings")
     @Nullable
     abstract Integer getLimiterMappings();
 
     /**
-     * Is ratelimit "ACTIVE" or not? Possible values are DISABLED, PENDING, ACTIVE
+     * Is ratelimit "ACTIVE" or not? Possible values are DISABLED, PENDING, ACTIVE.
      */
     @JsonProperty("status")
     abstract String getStatus();
@@ -52,16 +53,26 @@ abstract class _Current {
     abstract Date getTimeOfCurrent();
 
     /**
-     * The credentialIdExtractor
+     * The credentialIdExtractor.
+     * Only present if status is "ACTIVE".
      */
     @JsonProperty("credentialIdExtractor")
     @Nullable
     abstract String getCredentialIdExtractor();
 
     /**
-     * The loggingLevel. Valid values include: "OnlyLimited", "AllCalls" and "AllCallsWithDetails"
+     * The loggingLevel. Valid values include: "OnlyLimited", "AllCalls" and "AllCallsWithDetails".
+     * Only present if status is "ACTIVE".
      */
     @JsonProperty("loggingLevel")
     @Nullable
     abstract String getLoggingLevel();
+
+    /**
+     * The error description in case the configuration could not be read.
+     * Only present if status is "PENDING".
+     */
+    @JsonProperty("error")
+    @Nullable
+    abstract String getError();
 }
