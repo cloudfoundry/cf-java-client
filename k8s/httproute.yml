@@ -1,0 +1,47 @@
+# HTTP -> HTTPS for every known host. Replaces all the per-Ingress "-http"
+# redirect routes that ingress2gateway generated.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-redirect
+  namespace: envoy-gateway-system
+spec:
+  parentRefs:
+    - name: main
+      sectionName: http
+  hostnames:
+    - test.hyphion.eu
+    - test.hyphion.de
+    - veranstaltungen.dpsg-speyer.de
+    - tickets.allstarbigband.de
+    - k8s.theiotstudio.com
+    - metrics-longhorn.theiotstudio.com
+    - metrics.theiotstudio.com
+    - vault.theiotstudio.com
+    - k8s-longhorn-ui.theiotstudio.com
+    - sonar.theiotstudio.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect: { scheme: https, statusCode: 301 }
+---
+# Unknown hosts on port 80 -> https://theiotstudio.com/
+# (was the host-less default Ingress "ingress-default-redirect-all-hosts").
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: ingress-default-redirect-all-hosts
+  namespace: default
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: http
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: theiotstudio.com
+            path: { type: ReplaceFullPath, replaceFullPath: / }
+            statusCode: 301

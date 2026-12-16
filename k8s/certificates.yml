@@ -1,0 +1,130 @@
+# Standalone cert-manager Certificates, replacing the ones cert-manager
+# created from the Ingress annotations (ingress-shim).
+#
+# Placeholders (same values as in gateway.yml):
+#   TODO-cluster-issuer   -> your ClusterIssuer name
+#   TODO-*-tls            -> secretName from the old Ingress spec.tls
+# Keeping the old secretName means cert-manager adopts the existing,
+# still valid certificate and does not reissue it.
+#
+# WHEN TO APPLY: after cutover, right AFTER deleting the old Ingresses.
+# The ingress-shim Certificates have the same names and are owned by the
+# Ingresses; deleting an Ingress garbage-collects its Certificate (the
+# Secret stays). Applied earlier, these would be merged into the old
+# objects and deleted together with the Ingresses.
+#
+# PREREQUISITE (at cutover, before deleting the Ingresses): switch the
+# HTTP-01 solver in your ClusterIssuer from ingress to Gateway API, e.g.
+#   kubectl edit clusterissuer TODO-cluster-issuer
+# and replace the `http01: ingress: ...` block with:
+#
+#   solvers:
+#     - http01:
+#         gatewayHTTPRoute:
+#           parentRefs:
+#             - name: main
+#               namespace: envoy-gateway-system
+#               kind: Gateway
+#               sectionName: http
+#
+# This also covers renewals of the old Certificates in the days between
+# cutover and deleting the Ingresses. Rollback: put the ingress solver back.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-test-hyphion-eu-tls
+  namespace: testing
+spec:
+  secretName: TODO-test-hyphion-eu-tls
+  dnsNames: [test.hyphion.eu]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-test-hyphion-de-tls
+  namespace: testing
+spec:
+  secretName: TODO-test-hyphion-de-tls
+  dnsNames: [test.hyphion.de]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-veranstaltungen-dpsg-speyer-de-tls
+  namespace: productive
+spec:
+  secretName: TODO-veranstaltungen-dpsg-speyer-de-tls
+  dnsNames: [veranstaltungen.dpsg-speyer.de]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-tickets-allstarbigband-de-tls
+  namespace: productive
+spec:
+  secretName: TODO-tickets-allstarbigband-de-tls
+  dnsNames: [tickets.allstarbigband.de]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-k8s-theiotstudio-com-tls
+  namespace: kubernetes-dashboard
+spec:
+  secretName: TODO-k8s-theiotstudio-com-tls
+  dnsNames: [k8s.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-metrics-longhorn-theiotstudio-com-tls
+  namespace: longhorn-system
+spec:
+  secretName: TODO-metrics-longhorn-theiotstudio-com-tls
+  dnsNames: [metrics-longhorn.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-metrics-theiotstudio-com-tls
+  namespace: productive
+spec:
+  secretName: TODO-metrics-theiotstudio-com-tls
+  dnsNames: [metrics.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-vault-theiotstudio-com-tls
+  namespace: productive
+spec:
+  secretName: TODO-vault-theiotstudio-com-tls
+  dnsNames: [vault.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-k8s-longhorn-ui-theiotstudio-com-tls
+  namespace: longhorn-system
+spec:
+  secretName: TODO-k8s-longhorn-ui-theiotstudio-com-tls
+  dnsNames: [k8s-longhorn-ui.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: TODO-sonar-theiotstudio-com-tls
+  namespace: productive
+spec:
+  secretName: TODO-sonar-theiotstudio-com-tls
+  dnsNames: [sonar.theiotstudio.com]
+  issuerRef: { name: TODO-cluster-issuer, kind: ClusterIssuer }

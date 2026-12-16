@@ -1,0 +1,839 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: cm-acme-http-solver-2mdpk-test-hyphion-eu-http
+  namespace: testing
+spec:
+  hostnames:
+  - test.hyphion.eu
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: Exact
+        value: /.well-known/acme-challenge/nE8VqNiZCN7yZR3W_wkwJuRYXd5piBj6T89DkE1X1bY
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /auth
+    name: rule-1
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    name: rule-2
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-3
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de-http
+  namespace: productive
+spec:
+  hostnames:
+  - veranstaltungen.dpsg-speyer.de
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+  namespace: productive
+spec:
+  hostnames:
+  - tickets.allstarbigband.de
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: allstar-veranstaltungssystem-sv
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dashboard-proxy-in-k8s-theiotstudio-com-http
+  namespace: kubernetes-dashboard
+spec:
+  hostnames:
+  - k8s.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cm-acme-http-solver-g2vzl-test-hyphion-de-http
+  namespace: testing
+spec:
+  hostnames:
+  - test.hyphion.de
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: Exact
+        value: /.well-known/acme-challenge/x9rTP3h6yu17Q42ZJ-U7cKUNK5NEDxYguaD6LFi6xFo
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-1
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dashboard-proxy-in-k8s-theiotstudio-com
+  namespace: kubernetes-dashboard
+spec:
+  hostnames:
+  - k8s.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: dashboard-proxy-sv
+      port: 3000
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cm-acme-http-solver-g2vzl-test-hyphion-de
+  namespace: testing
+spec:
+  hostnames:
+  - test.hyphion.de
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: cm-acme-http-solver-mfdcl
+      port: 8089
+    matches:
+    - path:
+        type: Exact
+        value: /.well-known/acme-challenge/x9rTP3h6yu17Q42ZJ-U7cKUNK5NEDxYguaD6LFi6xFo
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        hostname: test.hyphion.eu
+        path:
+          replaceFullPath: /
+          type: ReplaceFullPath
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-1
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com-http
+  namespace: longhorn-system
+spec:
+  hostnames:
+  - metrics-longhorn.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /longhorn/backend/metrics
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /metrics
+    name: rule-1
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: metrics-productive-in-metrics-theiotstudio-com-http
+  namespace: productive
+spec:
+  hostnames:
+  - metrics.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/vault/metrics
+    name: rule-0
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/pretix/metrics
+    name: rule-1
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /redis/pretix/metrics
+    name: rule-2
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/sonar/metrics
+    name: rule-3
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: vault-in-vault-theiotstudio-com-http
+  namespace: productive
+spec:
+  hostnames:
+  - vault.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: ingress-default-redirect-all-hosts
+  namespace: default
+spec:
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        hostname: theiotstudio.com
+        path:
+          replaceFullPath: /
+          type: ReplaceFullPath
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: longhorn-user-interface-in-k8s-longhorn-ui-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  hostnames:
+  - k8s-longhorn-ui.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: longhorn-user-interface-sv
+      port: 3000
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: vault-in-vault-theiotstudio-com
+  namespace: productive
+spec:
+  hostnames:
+  - vault.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: vault-sv
+      port: 8200
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: cm-acme-http-solver-2mdpk-test-hyphion-eu
+  namespace: testing
+spec:
+  hostnames:
+  - test.hyphion.eu
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: cm-acme-http-solver-jn9hw
+      port: 8089
+    matches:
+    - path:
+        type: Exact
+        value: /.well-known/acme-challenge/nE8VqNiZCN7yZR3W_wkwJuRYXd5piBj6T89DkE1X1bY
+    name: rule-0
+  - backendRefs:
+    - name: hyphion-api
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /auth
+    name: rule-1
+  - backendRefs:
+    - name: hyphion-api
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    name: rule-2
+  - backendRefs:
+    - name: hyphion-ui
+      port: 3000
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-3
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: sonarqube-in-sonar-theiotstudio-com-http
+  namespace: productive
+spec:
+  hostnames:
+  - sonar.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  hostnames:
+  - metrics-longhorn.theiotstudio.com
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: longhorn-backend
+      port: 80
+    matches:
+    - path:
+        type: PathPrefix
+        value: /longhorn/backend/metrics
+    name: rule-0
+  - backendRefs:
+    - name: longhorn-backend
+      port: 9500
+    matches:
+    - path:
+        type: PathPrefix
+        value: /metrics
+    name: rule-1
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de-http
+  namespace: productive
+spec:
+  hostnames:
+  - tickets.allstarbigband.de
+  parentRefs:
+  - name: main
+    namespace: envoy-gateway-system
+    sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: metrics-productive-in-metrics-theiotstudio-com
+  namespace: productive
+spec:
+  hostnames:
+  - metrics.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: vault-sv
+      port: 9187
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/vault/metrics
+    name: rule-0
+  - backendRefs:
+    - name: allstar-veranstaltungssystem-sv
+      port: 9187
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/pretix/metrics
+    name: rule-1
+  - backendRefs:
+    - name: allstar-veranstaltungssystem-sv
+      port: 9121
+    matches:
+    - path:
+        type: PathPrefix
+        value: /redis/pretix/metrics
+    name: rule-2
+  - backendRefs:
+    - name: sonarqube-sv
+      port: 9187
+    matches:
+    - path:
+        type: PathPrefix
+        value: /postgres/sonar/metrics
+    name: rule-3
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+  namespace: productive
+spec:
+  hostnames:
+  - veranstaltungen.dpsg-speyer.de
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: dpsg-veranstaltungssystem-sv
+      port: 8080
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: sonarqube-in-sonar-theiotstudio-com
+  namespace: productive
+spec:
+  hostnames:
+  - sonar.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - backendRefs:
+    - name: sonarqube-sv
+      port: 9000
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: []
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+
+  name: longhorn-user-interface-in-k8s-longhorn-ui-theiotstudio-com-http
+  namespace: longhorn-system
+spec:
+  hostnames:
+  - k8s-longhorn-ui.theiotstudio.com
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-app
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 308
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+    name: rule-0
+status:
+  parents: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+  namespace: productive
+spec:
+  requestBuffer:
+    limit: 5Mi
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+  namespace: productive
+spec:
+  requestBuffer:
+    limit: 5Mi
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: longhorn-user-interface-in-k8s-longhorn-ui-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  requestBuffer:
+    limit: 10000Mi
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: longhorn-user-interface-in-k8s-longhorn-ui-theiotstudio-com
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com-http-auth
+  namespace: longhorn-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com-http
+  extAuth:
+    http:
+      backendRefs:
+        - name: oauth2-proxy
+          port: 4180
+      path: /oauth2/auth
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+    - action: Allow
+      principal:
+        clientCIDRs:
+        - 144.91.86.56
+        - 192.168.0.0/16
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: cm-acme-http-solver-g2vzl-test-hyphion-de-0
+  namespace: testing
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+    - action: Allow
+      principal:
+        clientCIDRs:
+        - 0.0.0.0/0
+        - ::/0
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: cm-acme-http-solver-g2vzl-test-hyphion-de
+    sectionName: rule-0
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: basic-auth
+  namespace: testing
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+    - action: Allow
+      principal:
+        clientCIDRs:
+        - 0.0.0.0/0
+        - ::/0
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: <route-name>           # the HTTPRoute ingress2gateway made from this Ingress
+  basicAuth:
+    users:
+      name: basic-auth-sc-envoy    # Secret with the .htpasswd key
+status:
+  ancestors: null
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: metrics-productive-in-metrics-theiotstudio-com
+  namespace: productive
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+    - action: Allow
+      principal:
+        clientCIDRs:
+        - 144.91.86.56
+        - 192.168.0.0/16
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: metrics-productive-in-metrics-theiotstudio-com
+status:
+  ancestors: null

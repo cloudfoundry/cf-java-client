@@ -1,0 +1,214 @@
+# App routes, cleaned up from the ingress2gateway output (gwapi.yaml):
+# - each route attaches to the HTTPS listener of its own hostname
+# - leftover cert-manager ACME solver rules removed
+# - "-http" redirect routes removed (covered by https-redirect in httproute.yml)
+# - status blocks removed
+
+# test.hyphion.eu (testing)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: hyphion-in-test-hyphion-eu
+  namespace: testing
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-test-hyphion-eu
+  hostnames:
+    - test.hyphion.eu
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /auth }
+      backendRefs:
+        - { name: hyphion-api, port: 8080 }
+    - matches:
+        - path: { type: PathPrefix, value: /api }
+      backendRefs:
+        - { name: hyphion-api, port: 8080 }
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: hyphion-ui, port: 3000 }
+---
+# test.hyphion.de -> https://test.hyphion.eu/ (testing)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: redirect-test-hyphion-de
+  namespace: testing
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-test-hyphion-de
+  hostnames:
+    - test.hyphion.de
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: test.hyphion.eu
+            path: { type: ReplaceFullPath, replaceFullPath: / }
+            statusCode: 301
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+  namespace: productive
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-veranstaltungen-dpsg-speyer-de
+  hostnames:
+    - veranstaltungen.dpsg-speyer.de
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: dpsg-veranstaltungssystem-sv, port: 8080 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+  namespace: productive
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-tickets-allstarbigband-de
+  hostnames:
+    - tickets.allstarbigband.de
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: allstar-veranstaltungssystem-sv, port: 8080 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: dashboard-proxy-in-k8s-theiotstudio-com
+  namespace: kubernetes-dashboard
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-k8s-theiotstudio-com
+  hostnames:
+    - k8s.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: dashboard-proxy-sv, port: 3000 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-metrics-longhorn-theiotstudio-com
+  hostnames:
+    - metrics-longhorn.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /longhorn/backend/metrics }
+      backendRefs:
+        - { name: longhorn-backend, port: 80 }
+    - matches:
+        - path: { type: PathPrefix, value: /metrics }
+      backendRefs:
+        - { name: longhorn-backend, port: 9500 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: metrics-productive-in-metrics-theiotstudio-com
+  namespace: productive
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-metrics-theiotstudio-com
+  hostnames:
+    - metrics.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /postgres/vault/metrics }
+      backendRefs:
+        - { name: vault-sv, port: 9187 }
+    - matches:
+        - path: { type: PathPrefix, value: /postgres/pretix/metrics }
+      backendRefs:
+        - { name: allstar-veranstaltungssystem-sv, port: 9187 }
+    - matches:
+        - path: { type: PathPrefix, value: /redis/pretix/metrics }
+      backendRefs:
+        - { name: allstar-veranstaltungssystem-sv, port: 9121 }
+    - matches:
+        - path: { type: PathPrefix, value: /postgres/sonar/metrics }
+      backendRefs:
+        - { name: sonarqube-sv, port: 9187 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vault-in-vault-theiotstudio-com
+  namespace: productive
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-vault-theiotstudio-com
+  hostnames:
+    - vault.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: vault-sv, port: 8200 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: longhorn-user-interface-in-k8s-longhorn-ui-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-k8s-longhorn-ui-theiotstudio-com
+  hostnames:
+    - k8s-longhorn-ui.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: longhorn-user-interface-sv, port: 3000 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sonarqube-in-sonar-theiotstudio-com
+  namespace: productive
+spec:
+  parentRefs:
+    - name: main
+      namespace: envoy-gateway-system
+      sectionName: https-sonar-theiotstudio-com
+  hostnames:
+    - sonar.theiotstudio.com
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: sonarqube-sv, port: 9000 }

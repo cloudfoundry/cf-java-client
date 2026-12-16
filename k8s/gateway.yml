@@ -1,0 +1,115 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main
+  namespace: envoy-gateway-system
+  # No cert-manager annotation: the existing certificates in the app
+  # namespaces are reused (see referencegrants.yml). Before cutover,
+  # HTTP-01 cannot reach Envoy anyway.
+spec:
+  gatewayClassName: envoy
+  # Uncomment at cutover. Envoy Gateway sets these as the Service's external IPs.
+  # addresses:
+  #   - { type: IPAddress, value: 144.91.86.54 }
+  #   - { type: IPAddress, value: 144.91.86.55 }
+  #   - { type: IPAddress, value: 144.91.86.56 }
+  #   - { type: IPAddress, value: 89.117.50.224 }
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces: { from: All }
+
+    # One HTTPS listener per hostname. Replace each TODO-* with the
+    # secretName from the matching Ingress spec.tls.
+    - name: https-test-hyphion-eu
+      protocol: HTTPS
+      port: 443
+      hostname: test.hyphion.eu
+      tls:
+        certificateRefs:
+          - { name: TODO-test-hyphion-eu-tls, namespace: testing }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-test-hyphion-de
+      protocol: HTTPS
+      port: 443
+      hostname: test.hyphion.de
+      tls:
+        certificateRefs:
+          - { name: TODO-test-hyphion-de-tls, namespace: testing }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-veranstaltungen-dpsg-speyer-de
+      protocol: HTTPS
+      port: 443
+      hostname: veranstaltungen.dpsg-speyer.de
+      tls:
+        certificateRefs:
+          - { name: TODO-veranstaltungen-dpsg-speyer-de-tls, namespace: productive }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-tickets-allstarbigband-de
+      protocol: HTTPS
+      port: 443
+      hostname: tickets.allstarbigband.de
+      tls:
+        certificateRefs:
+          - { name: TODO-tickets-allstarbigband-de-tls, namespace: productive }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-k8s-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: k8s.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-k8s-theiotstudio-com-tls, namespace: kubernetes-dashboard }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-metrics-longhorn-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: metrics-longhorn.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-metrics-longhorn-theiotstudio-com-tls, namespace: longhorn-system }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-metrics-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: metrics.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-metrics-theiotstudio-com-tls, namespace: productive }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-vault-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: vault.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-vault-theiotstudio-com-tls, namespace: productive }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-k8s-longhorn-ui-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: k8s-longhorn-ui.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-k8s-longhorn-ui-theiotstudio-com-tls, namespace: longhorn-system }
+      allowedRoutes:
+        namespaces: { from: All }
+    - name: https-sonar-theiotstudio-com
+      protocol: HTTPS
+      port: 443
+      hostname: sonar.theiotstudio.com
+      tls:
+        certificateRefs:
+          - { name: TODO-sonar-theiotstudio-com-tls, namespace: productive }
+      allowedRoutes:
+        namespaces: { from: All }

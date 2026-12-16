@@ -1,0 +1,84 @@
+# Envoy Gateway policies for the annotations ingress2gateway did not
+# convert, plus the ones it converted but that needed fixes.
+#
+# Only ONE SecurityPolicy may target a given HTTPRoute; a second one is
+# marked Conflicted and ignored. That is why basic auth and the IP
+# allowlist share one policy per route.
+
+# proxy-body-size 5m -> reject bodies over 5 MiB (buffered in Envoy).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+  namespace: productive
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: allstar-veranstaltungssystem-in-tickets-allstarbigband-de
+  requestBuffer:
+    limit: 5Mi
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+  namespace: productive
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: dpsg-veranstaltungssystem-in-veranstaltungen-dpsg-speyer-de
+  requestBuffer:
+    limit: 5Mi
+---
+# Longhorn UI (proxy-body-size 10000m): intentionally NO requestBuffer.
+# requestBuffer holds the whole body in Envoy's memory, so 10000Mi would
+# let one large upload exhaust the Envoy pod. Without it, Envoy streams
+# uploads with no size limit.
+#
+# metrics-longhorn: whitelist-source-range + basic auth
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+  namespace: longhorn-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: metrics-longhorn-system-in-metrics-longhorn-theiotstudio-com
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          clientCIDRs:
+            - 144.91.86.56/32
+            - 192.168.0.0/16
+  basicAuth:
+    users:
+      name: basic-auth-sc-envoy   # Secret with key .htpasswd, {SHA} hashes
+---
+# metrics (productive): whitelist-source-range + basic auth
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: metrics-productive-in-metrics-theiotstudio-com
+  namespace: productive
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: metrics-productive-in-metrics-theiotstudio-com
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          clientCIDRs:
+            - 144.91.86.56/32
+            - 192.168.0.0/16
+  basicAuth:
+    users:
+      name: basic-auth-sc-envoy   # Secret with key .htpasswd, {SHA} hashes

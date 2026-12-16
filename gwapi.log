@@ -1,0 +1,30 @@
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-realm
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: longhorn-system/metrics-longhorn-system-in[0m
+[90m└─[0m
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-secret
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: longhorn-system/metrics-longhorn-system-in[0m
+[90m└─[0m
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-type
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: longhorn-system/metrics-longhorn-system-in[0m
+[90m└─[0m
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-realm
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: productive/metrics-productive-in[0m
+[90m└─[0m
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-secret
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: productive/metrics-productive-in[0m
+[90m└─[0m
+[90m┌─ [33mWARN [90m ────────────────────────────────────────[0m
+[90m│[0m  Unsupported annotation nginx.ingress.kubernetes.io/auth-type
+[90m│[0m  [90msource:[0m [95mINGRESS-NGINX[0m
+[90m│[0m  [90mobject:[0m [92m: productive/metrics-productive-in[0m
+[90m└─[0m
