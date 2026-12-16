@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to upload, for example 5.19.0.RELEASE'
+        description: 'Version to upload, for example 5.20.0.RELEASE'
         required: true
 
 permissions: {}
