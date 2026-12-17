@@ -75,6 +75,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
                 <configuration>
                     <finalName>test-log-cache</finalName>
                     <outputDirectory>${project.parent.basedir}/integration-test/src/test/resources</outputDirectory>
