@@ -111,7 +111,7 @@ jobs:
       # The action of kind-deployment main also deploys the v0.26.0 based ref of the v2 job. Unlike the
       # v0.26.0 one, it masks the generated admin credentials, which the step logs show otherwise.
       - name: Set up Cloud Foundry
-        uses: cloudfoundry/kind-deployment/.github/actions/setup-cf@293f07eb8fa149c7194a7a3c8fa7c16077952926 # main, 2026-11-13
+        uses: cloudfoundry/kind-deployment/.github/actions/setup-cf@25e460a7816addd472d6fe564781217ff6961122 # main, 2026-11-13
         with:
           ref: ${{ matrix.kind-deployment-ref }}
           # The v2 job stays on its pinned versions, preview runs only affect the v3 job
