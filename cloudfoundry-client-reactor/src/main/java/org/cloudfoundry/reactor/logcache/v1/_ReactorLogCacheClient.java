@@ -27,6 +27,7 @@ import org.cloudfoundry.logcache.v1.ReadResponse;
 import org.cloudfoundry.logcache.v1.TailLogsRequest;
 import org.cloudfoundry.reactor.ConnectionContext;
 import org.cloudfoundry.reactor.TokenProvider;
+import org.cloudfoundry.reactor.util.CachingUtils;
 import org.immutables.value.Value;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -81,9 +82,7 @@ abstract class _ReactorLogCacheClient implements LogCacheClient {
         final Mono<String> cached = getConnectionContext().getRootProvider().getRoot("log_cache", getConnectionContext())
             .onErrorResume(IllegalArgumentException.class, e -> deriveLogCacheUrl());
 
-        return getConnectionContext().getCacheDuration()
-            .map(cached::cache)
-            .orElseGet(cached::cache);
+        return CachingUtils.cacheSuccessful(cached, getConnectionContext().getCacheDuration());
     }
 
     /**
