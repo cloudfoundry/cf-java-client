@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import org.cloudfoundry.reactor.util.CachingUtils;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
@@ -51,6 +52,6 @@ abstract class AbstractPayloadCachingRootProvider extends AbstractRootProvider {
     private Mono<Map<String, String>> getPayload(ConnectionContext connectionContext) {
         Mono<Map<String, String>> cached = doGetPayload(connectionContext);
 
-        return connectionContext.getCacheDuration().map(cached::cache).orElseGet(cached::cache);
+        return CachingUtils.cacheSuccessful(cached, connectionContext.getCacheDuration());
     }
 }
