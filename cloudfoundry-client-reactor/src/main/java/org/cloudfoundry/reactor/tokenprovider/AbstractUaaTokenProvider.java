@@ -19,7 +19,6 @@ package org.cloudfoundry.reactor.tokenprovider;
 import static io.netty.handler.codec.http.HttpHeaderNames.AUTHORIZATION;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_TYPE;
 import static io.netty.handler.codec.http.HttpHeaderValues.APPLICATION_X_WWW_FORM_URLENCODED;
-import static reactor.core.publisher.Sinks.EmitFailureHandler.FAIL_FAST;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtParser;
@@ -254,11 +253,21 @@ public abstract class AbstractUaaTokenProvider implements TokenProvider {
                                                         });
                                     }
 
-                                    this.refreshTokens.put(connectionContext, refreshToken);
-                                    getRefreshTokenStream(connectionContext)
-                                            .sink
-                                            .emitNext(refreshToken, FAIL_FAST);
+                                    emitRefreshToken(connectionContext, refreshToken);
                                 });
+    }
+
+    /**
+     * Several token requests can finish at the same time on different threads. A sink only accepts
+     * one emission at a time, and the stored refresh token has to match the last emitted one, so
+     * both steps are done under one lock per connection context.
+     */
+    void emitRefreshToken(ConnectionContext connectionContext, String refreshToken) {
+        RefreshToken stream = getRefreshTokenStream(connectionContext);
+        synchronized (stream) {
+            this.refreshTokens.put(connectionContext, refreshToken);
+            stream.sink.emitNext(refreshToken, Sinks.EmitFailureHandler.FAIL_FAST);
+        }
     }
 
     private RefreshToken getRefreshTokenStream(ConnectionContext connectionContext) {
