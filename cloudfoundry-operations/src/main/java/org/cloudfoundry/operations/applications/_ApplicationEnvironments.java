@@ -22,7 +22,7 @@ import org.immutables.value.Value;
 import java.util.Map;
 
 /**
- * An environment of an application
+ * An environment of an application. Maps that the server did not return are empty.
  */
 @Value.Immutable
 abstract class _ApplicationEnvironments {
