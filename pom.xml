@@ -260,6 +260,8 @@
                              Immutables annotation processor generates broken code on JDK 17+.
                              @see https://github.com/immutables/immutables/issues/1339#issuecomment-1016125673 -->
                         <fork>true</fork>
+                        <!-- Spring 6+ needs parameter names to resolve unnamed @PathVariable/@RequestParam -->
+                        <parameters>true</parameters>
                         <compilerArgs>
                             <arg>-Xlint:all</arg>
                             <arg>-Xlint:-options</arg>
