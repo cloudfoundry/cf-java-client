@@ -20,8 +20,16 @@ import org.cloudfoundry.Nullable;
 import org.immutables.value.Value;
 
 /**
- * The request options for the application logs operation
+ * The request options for the application logs operation.
+ * Uses Doppler under the hood. Recent logs ({@code recent=true}) are read from the Doppler
+ * recentlogs endpoint, which only works with {@code Loggregator < 107.0}, shipped in
+ * {@code CFD < 24.3} and {@code TAS < 4.0}.
+ *
+ * @deprecated Use {@link ApplicationLogsRequest} with
+ *     {@link Applications#logs(ApplicationLogsRequest)} instead. It reads logs from Log Cache and
+ *     returns {@link ApplicationLog} items instead of Doppler log messages.
  */
+@Deprecated
 @Value.Immutable
 abstract class _LogsRequest {
 
