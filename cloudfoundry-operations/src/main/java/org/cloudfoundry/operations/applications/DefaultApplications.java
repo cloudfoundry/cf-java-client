@@ -3070,10 +3070,18 @@ public final class DefaultApplications implements Applications {
     private static ApplicationEnvironments toApplicationEnvironments(
             GetApplicationEnvironmentResponse response) {
         return ApplicationEnvironments.builder()
-                .running(response.getRunningEnvironmentVariables())
-                .staging(response.getStagingEnvironmentVariables())
-                .systemProvided(response.getSystemEnvironmentVariables())
-                .userProvided(response.getEnvironmentVariables())
+                .running(
+                        Optional.ofNullable(response.getRunningEnvironmentVariables())
+                                .orElse(Collections.emptyMap()))
+                .staging(
+                        Optional.ofNullable(response.getStagingEnvironmentVariables())
+                                .orElse(Collections.emptyMap()))
+                .systemProvided(
+                        Optional.ofNullable(response.getSystemEnvironmentVariables())
+                                .orElse(Collections.emptyMap()))
+                .userProvided(
+                        Optional.ofNullable(response.getEnvironmentVariables())
+                                .orElse(Collections.emptyMap()))
                 .build();
     }
 
