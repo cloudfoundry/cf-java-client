@@ -116,8 +116,8 @@ public interface Applications {
 
     /**
      * List the applications logs. Uses Doppler under the hood.
-     * Only works with {@code Loggregator < 107.0}, shipped in {@code CFD < 24.3}
-     * and {@code TAS < 4.0}.
+     * Recent logs ({@code recent=true}) only work with {@code Loggregator < 107.0}, shipped in
+     * {@code CFD < 24.3} and {@code TAS < 4.0}.
      *
      * @param request the application logs request
      * @return the applications logs
