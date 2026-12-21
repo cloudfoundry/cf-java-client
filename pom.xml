@@ -58,7 +58,7 @@
         <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
 
         <assertj.version>3.27.7</assertj.version>
         <byte-buddy.version>1.18.17</byte-buddy.version>
