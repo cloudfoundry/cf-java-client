@@ -770,6 +770,59 @@ final class DefaultApplicationsTest extends AbstractOperationsTest {
     }
 
     @Test
+    void getEnvironmentsWithoutEnvironmentVariables() {
+        requestApplicationsV3(
+                this.cloudFoundryClient, "test-app", TEST_SPACE_ID, "test-metadata-id");
+        when(this.cloudFoundryClient
+                        .applicationsV3()
+                        .getEnvironment(
+                                GetApplicationEnvironmentRequest.builder()
+                                        .applicationId("test-metadata-id")
+                                        .build()))
+                .thenReturn(Mono.just(GetApplicationEnvironmentResponse.builder().build()));
+
+        this.applications
+                .getEnvironments(
+                        GetApplicationEnvironmentsRequest.builder().name("test-app").build())
+                .as(StepVerifier::create)
+                .expectNext(ApplicationEnvironments.builder().build())
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void getEnvironmentsWithSomeEnvironmentVariablesMissing() {
+        requestApplicationsV3(
+                this.cloudFoundryClient, "test-app", TEST_SPACE_ID, "test-metadata-id");
+        when(this.cloudFoundryClient
+                        .applicationsV3()
+                        .getEnvironment(
+                                GetApplicationEnvironmentRequest.builder()
+                                        .applicationId("test-metadata-id")
+                                        .build()))
+                .thenReturn(
+                        Mono.just(
+                                GetApplicationEnvironmentResponse.builder()
+                                        .runningEnvironmentVariables(
+                                                Collections.singletonMap("running-key", "running"))
+                                        .systemEnvironmentVariables(
+                                                Collections.singletonMap("system-key", "system"))
+                                        .build()));
+
+        this.applications
+                .getEnvironments(
+                        GetApplicationEnvironmentsRequest.builder().name("test-app").build())
+                .as(StepVerifier::create)
+                .expectNext(
+                        ApplicationEnvironments.builder()
+                                .running(Collections.singletonMap("running-key", "running"))
+                                .systemProvided(Collections.singletonMap("system-key", "system"))
+                                .build())
+                .expectComplete()
+                .verify(Duration.ofSeconds(5));
+    }
+
+    @Test
     void getEnvironmentsNoApp() {
         requestApplicationsEmptyV3(this.cloudFoundryClient, "test-app", TEST_SPACE_ID);
 
