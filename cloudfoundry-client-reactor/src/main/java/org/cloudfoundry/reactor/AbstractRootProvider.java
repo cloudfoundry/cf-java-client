@@ -20,6 +20,7 @@ import io.netty.handler.codec.http.HttpHeaders;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.cloudfoundry.reactor.util.CachingUtils;
 import org.cloudfoundry.reactor.util.JsonCodec;
 import org.cloudfoundry.reactor.util.Operator;
 import org.cloudfoundry.reactor.util.OperatorContext;
@@ -74,7 +75,7 @@ abstract class AbstractRootProvider implements RootProvider {
                         .delayUntil(uri -> trust(uri.getHost(), uri.getPort(), connectionContext))
                         .map(UriComponents::toUriString);
 
-        return connectionContext.getCacheDuration().map(cached::cache).orElseGet(cached::cache);
+        return CachingUtils.cacheSuccessful(cached, connectionContext.getCacheDuration());
     }
 
     @Override
@@ -84,7 +85,7 @@ abstract class AbstractRootProvider implements RootProvider {
                         .delayUntil(uri -> trust(uri.getHost(), uri.getPort(), connectionContext))
                         .map(UriComponents::toUriString);
 
-        return connectionContext.getCacheDuration().map(cached::cache).orElseGet(cached::cache);
+        return CachingUtils.cacheSuccessful(cached, connectionContext.getCacheDuration());
     }
 
     protected abstract Mono<UriComponents> doGetRoot(ConnectionContext connectionContext);

@@ -28,8 +28,10 @@ import io.netty.handler.codec.http.HttpHeaders;
 import io.netty.util.AsciiString;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,11 +42,13 @@ import java.util.function.Function;
 import org.cloudfoundry.Nullable;
 import org.cloudfoundry.reactor.ConnectionContext;
 import org.cloudfoundry.reactor.TokenProvider;
+import org.cloudfoundry.reactor.util.CachingUtils;
 import org.cloudfoundry.reactor.util.ErrorPayloadMappers;
 import org.cloudfoundry.reactor.util.JsonCodec;
 import org.cloudfoundry.reactor.util.Operator;
 import org.cloudfoundry.reactor.util.OperatorContext;
 import org.cloudfoundry.reactor.util.UserAgent;
+import org.cloudfoundry.uaa.UaaException;
 import org.immutables.value.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +65,9 @@ import reactor.netty.http.client.HttpClientRequest;
  * expiration.
  */
 public abstract class AbstractUaaTokenProvider implements TokenProvider {
+
+    private static final List<Integer> CREDENTIAL_REJECTION_STATUS_CODES =
+            Arrays.asList(400, 401, 403);
 
     private static final Logger LOGGER = LoggerFactory.getLogger("cloudfoundry-client.token");
 
@@ -324,16 +331,26 @@ public abstract class AbstractUaaTokenProvider implements TokenProvider {
     }
 
     /**
-     * Cache the given mono. If {@link ConnectionContext#getCacheDuration()} is not null, use that
-     * as the cache TTL. Otherwise, cache indefinitely.
+     * Cache the given mono. If {@link ConnectionContext#getCacheDuration()} is present, use that as
+     * the cache TTL. Otherwise, cache indefinitely.
+     * <p>
+     * Only a token is cached. A failed request is not, so the next call asks for a new token
+     * instead of getting the same error again. The exception is a rejection of the credentials by
+     * UAA, because asking again with the same credentials cannot succeed and would only add failed
+     * logins.
      */
-    private static Mono<String> cacheResult(
-            ConnectionContext connectionContext, Mono<String> token) {
-        return connectionContext
-                .getCacheDuration()
-                .map(token::cache)
-                .orElseGet(token::cache)
+    static Mono<String> cacheResult(ConnectionContext connectionContext, Mono<String> token) {
+        return CachingUtils.cache(
+                        token,
+                        connectionContext.getCacheDuration(),
+                        AbstractUaaTokenProvider::isCredentialRejection)
                 .checkpoint();
+    }
+
+    private static boolean isCredentialRejection(Throwable error) {
+        return error instanceof UaaException
+                && CREDENTIAL_REJECTION_STATUS_CODES.contains(
+                        ((UaaException) error).getStatusCode());
     }
 
     @SuppressWarnings("unchecked")
