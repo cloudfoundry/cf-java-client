@@ -113,6 +113,29 @@ public final class JobUtils {
                 .flatMap(JobUtils::getError);
     }
 
+    /**
+     * Waits for a job V3 to complete, wrapping any failure with an operation description
+     *
+     * @param cloudFoundryClient the client to use to request job status
+     * @param completionTimeout  the amount of time to wait for the job to complete.
+     * @param jobId              the id of the job
+     * @param operation          human-readable description of the operation that created the job,
+     *                           included in the exception message on failure
+     * @return {@code onComplete} once job has completed
+     */
+    public static Mono<Void> waitForCompletion(
+            CloudFoundryClient cloudFoundryClient,
+            Duration completionTimeout,
+            String jobId,
+            String operation) {
+        return waitForCompletion(cloudFoundryClient, completionTimeout, jobId)
+                .onErrorMap(
+                        t ->
+                                new RuntimeException(
+                                        "Job failed for [" + operation + "]: " + t.getMessage(),
+                                        t));
+    }
+
     private static Mono<Void> getError(JobEntity entity) {
         ErrorDetails errorDetails = entity.getErrorDetails();
         return Mono.error(
