@@ -38,7 +38,7 @@ abstract class _TestResponse {
     abstract Map<String, String> getHeaders();
 
     MockResponse getMockResponse() {
-        MockResponse response = new MockResponse().setResponseCode(getStatus().code());
+        MockResponse.Builder response = new MockResponse.Builder().code(getStatus().code());
 
         getHeaders().forEach(response::addHeader);
 
@@ -46,9 +46,9 @@ abstract class _TestResponse {
             .map(_TestResponse::getBuffer)
             .ifPresent(buffer -> response
                 .setHeader("Content-Type", getContentType().orElse("application/json"))
-                .setChunkedBody(buffer, MAX_CHUNK_SIZE));
+                .chunkedBody(buffer, MAX_CHUNK_SIZE));
 
-        return response;
+        return response.build();
     }
 
     abstract Optional<String> getPayload();
