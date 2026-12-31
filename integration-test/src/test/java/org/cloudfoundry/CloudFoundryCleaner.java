@@ -16,14 +16,9 @@
 
 package org.cloudfoundry;
 
-import static org.cloudfoundry.CloudFoundryVersion.PCF_1_12;
-import static org.cloudfoundry.CloudFoundryVersion.PCF_2_1;
-
-import com.github.zafarkhaja.semver.Version;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
 import javax.net.ssl.SSLException;
 import org.cloudfoundry.client.CloudFoundryClient;
 import org.cloudfoundry.client.v3.Metadata;
@@ -41,7 +36,6 @@ import org.cloudfoundry.client.v3.featureflags.ListFeatureFlagsRequest;
 import org.cloudfoundry.client.v3.featureflags.UpdateFeatureFlagRequest;
 import org.cloudfoundry.client.v3.organizations.DeleteOrganizationRequest;
 import org.cloudfoundry.client.v3.organizations.ListOrganizationsRequest;
-import org.cloudfoundry.client.v3.quotas.organizations.ApplyOrganizationQuotaRequest;
 import org.cloudfoundry.client.v3.quotas.organizations.DeleteOrganizationQuotaRequest;
 import org.cloudfoundry.client.v3.quotas.organizations.ListOrganizationQuotasRequest;
 import org.cloudfoundry.client.v3.quotas.spaces.DeleteSpaceQuotaRequest;
@@ -115,8 +109,6 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("cloudfoundry-client.test");
 
-    private static final boolean RUN_V2_CLEANUP = RequiresV2Api.V2ApiCondition.isEnabled();
-
     private static final Map<String, Boolean> STANDARD_FEATURE_FLAGS =
             FluentMap.<String, Boolean>builder()
                     .entry("app_bits_upload", true)
@@ -137,20 +129,16 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
 
     private final NetworkingClient networkingClient;
 
-    private final Version serverVersion;
-
     private final UaaClient uaaClient;
 
     CloudFoundryCleaner(
             CloudFoundryClient cloudFoundryClient,
             NameFactory nameFactory,
             NetworkingClient networkingClient,
-            Version serverVersion,
             UaaClient uaaClient) {
         this.cloudFoundryClient = cloudFoundryClient;
         this.nameFactory = nameFactory;
         this.networkingClient = networkingClient;
-        this.serverVersion = serverVersion;
         this.uaaClient = uaaClient;
     }
 
@@ -174,40 +162,10 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     void clean() {
-        if (!RUN_V2_CLEANUP) {
-            LOGGER.info("Skipping V2 API cleanup operations (SKIP_V2_TESTS=true)");
-            // Only run V3, UAA and networking cleanup operations
-            Flux.empty()
-                    .thenMany(
-                            Mono.when( // No prerequisites - V3/UAA/networking only
-                                    cleanClients(this.uaaClient, this.nameFactory),
-                                    cleanGroups(this.uaaClient, this.nameFactory),
-                                    cleanIdentityProviders(this.uaaClient, this.nameFactory),
-                                    cleanIdentityZones(this.uaaClient, this.nameFactory),
-                                    cleanNetworkingPolicies(
-                                            this.networkingClient,
-                                            this.nameFactory,
-                                            this.serverVersion),
-                                    cleanUsersV3(this.cloudFoundryClient, this.nameFactory)))
-                    .thenMany(
-                            Mono.when(
-                                    cleanApplicationsV3(this.cloudFoundryClient, this.nameFactory),
-                                    cleanUsers(this.uaaClient, this.nameFactory)))
-                    .retryWhen(Retry.max(5).filter(SSLException.class::isInstance))
-                    .doOnSubscribe(s -> LOGGER.debug(">> CLEANUP (V3 only) <<"))
-                    .doOnComplete(() -> LOGGER.debug("<< CLEANUP (V3 only) >>"))
-                    .then()
-                    .block(Duration.ofMinutes(30));
-            return;
-        }
-
         Flux.empty()
                 .thenMany(
                         Mono.when( // Before Routes
-                                cleanServiceInstances(
-                                        this.cloudFoundryClient,
-                                        this.nameFactory,
-                                        this.serverVersion),
+                                cleanServiceInstances(this.cloudFoundryClient, this.nameFactory),
                                 cleanUserProvidedServiceInstances(
                                         this.cloudFoundryClient, this.nameFactory)))
                 .thenMany(
@@ -218,10 +176,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                 cleanGroups(this.uaaClient, this.nameFactory),
                                 cleanIdentityProviders(this.uaaClient, this.nameFactory),
                                 cleanIdentityZones(this.uaaClient, this.nameFactory),
-                                cleanNetworkingPolicies(
-                                        this.networkingClient,
-                                        this.nameFactory,
-                                        this.serverVersion),
+                                cleanNetworkingPolicies(this.networkingClient, this.nameFactory),
                                 cleanRoutes(this.cloudFoundryClient, this.nameFactory),
                                 cleanSecurityGroups(this.cloudFoundryClient, this.nameFactory),
                                 cleanServiceBrokers(this.cloudFoundryClient, this.nameFactory),
@@ -299,7 +254,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -349,8 +304,9 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .filter(featureFlag -> STANDARD_FEATURE_FLAGS.containsKey(featureFlag.getName()))
                 .filter(
                         featureFlag ->
-                                STANDARD_FEATURE_FLAGS.get(featureFlag.getName())
-                                        != featureFlag.getEnabled())
+                                !STANDARD_FEATURE_FLAGS
+                                        .get(featureFlag.getName())
+                                        .equals(featureFlag.getEnabled()))
                 .flatMap(
                         featureFlag ->
                                 cloudFoundryClient
@@ -460,80 +416,61 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Flux<Void> cleanNetworkingPolicies(
-            NetworkingClient networkingClient, NameFactory nameFactory, Version serverVersion) {
-        return ifCfVersion(
-                PCF_1_12,
-                serverVersion,
-                () ->
-                        networkingClient
-                                .policies()
-                                .list(ListPoliciesRequest.builder().build())
-                                .flatMapIterable(ListPoliciesResponse::getPolicies)
-                                .filter(
-                                        policy ->
-                                                nameFactory.isPort(
-                                                        policy.getDestination()
-                                                                .getPorts()
-                                                                .getStart()))
-                                .filter(
-                                        policy ->
-                                                nameFactory.isPort(
-                                                        policy.getDestination()
-                                                                .getPorts()
-                                                                .getEnd()))
-                                .flatMap(
-                                        policy ->
-                                                networkingClient
-                                                        .policies()
-                                                        .delete(
-                                                                DeletePoliciesRequest.builder()
-                                                                        .policy(
-                                                                                Policy.builder()
-                                                                                        .destination(
-                                                                                                Destination
+            NetworkingClient networkingClient, NameFactory nameFactory) {
+        return networkingClient
+                .policies()
+                .list(ListPoliciesRequest.builder().build())
+                .flatMapIterable(ListPoliciesResponse::getPolicies)
+                .filter(policy -> nameFactory.isPort(policy.getDestination().getPorts().getStart()))
+                .filter(policy -> nameFactory.isPort(policy.getDestination().getPorts().getEnd()))
+                .flatMap(
+                        policy ->
+                                networkingClient
+                                        .policies()
+                                        .delete(
+                                                DeletePoliciesRequest.builder()
+                                                        .policy(
+                                                                Policy.builder()
+                                                                        .destination(
+                                                                                Destination
+                                                                                        .builder()
+                                                                                        .id(
+                                                                                                policy.getDestination()
+                                                                                                        .getId())
+                                                                                        .ports(
+                                                                                                Ports
                                                                                                         .builder()
-                                                                                                        .id(
+                                                                                                        .end(
                                                                                                                 policy.getDestination()
-                                                                                                                        .getId())
-                                                                                                        .ports(
-                                                                                                                Ports
-                                                                                                                        .builder()
-                                                                                                                        .end(
-                                                                                                                                policy.getDestination()
-                                                                                                                                        .getPorts()
-                                                                                                                                        .getEnd())
-                                                                                                                        .start(
-                                                                                                                                policy.getDestination()
-                                                                                                                                        .getPorts()
-                                                                                                                                        .getStart())
-                                                                                                                        .build())
-                                                                                                        .protocol(
+                                                                                                                        .getPorts()
+                                                                                                                        .getEnd())
+                                                                                                        .start(
                                                                                                                 policy.getDestination()
-                                                                                                                        .getProtocol())
+                                                                                                                        .getPorts()
+                                                                                                                        .getStart())
                                                                                                         .build())
-                                                                                        .source(
-                                                                                                Source
-                                                                                                        .builder()
-                                                                                                        .id(
-                                                                                                                policy.getSource()
-                                                                                                                        .getId())
-                                                                                                        .build())
+                                                                                        .protocol(
+                                                                                                policy.getDestination()
+                                                                                                        .getProtocol())
+                                                                                        .build())
+                                                                        .source(
+                                                                                Source.builder()
+                                                                                        .id(
+                                                                                                policy.getSource()
+                                                                                                        .getId())
                                                                                         .build())
                                                                         .build())
-                                                        .doOnError(
-                                                                t ->
-                                                                        LOGGER.error(
-                                                                                "Unable to delete"
-                                                                                    + " networking"
-                                                                                    + " policy"
-                                                                                    + " between {}"
-                                                                                    + " and {}",
-                                                                                policy.getSource()
-                                                                                        .getId(),
-                                                                                policy.getDestination()
-                                                                                        .getId(),
-                                                                                t))
-                                                        .then()));
+                                                        .build())
+                                        .doOnError(
+                                                t ->
+                                                        LOGGER.error(
+                                                                "Unable to delete networking"
+                                                                        + " policy between {}"
+                                                                        + " and {}",
+                                                                policy.getSource().getId(),
+                                                                policy.getDestination().getId(),
+                                                                t))
+                                        .then());
     }
 
     private static Flux<Void> cleanOrganizationQuotaDefinitions(
@@ -547,38 +484,6 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .page(page)
                                                         .build()))
                 .filter(quota -> nameFactory.isQuotaDefinitionName(quota.getName()))
-                .delayUntil(
-                        quota ->
-                                Flux.fromIterable(
-                                                quota.getRelationships().getOrganizations() != null
-                                                        ? quota.getRelationships()
-                                                                .getOrganizations()
-                                                                .getData()
-                                                        : java.util.Collections.emptyList())
-                                        .flatMap(
-                                                org ->
-                                                        cloudFoundryClient
-                                                                .organizationQuotasV3()
-                                                                .apply(
-                                                                        ApplyOrganizationQuotaRequest
-                                                                                .builder()
-                                                                                .organizationQuotaId(
-                                                                                        quota
-                                                                                                .getId())
-                                                                                .build())
-                                                                .doOnError(
-                                                                        t ->
-                                                                                LOGGER.error(
-                                                                                        "Unable to"
-                                                                                            + " remove"
-                                                                                            + " organization"
-                                                                                            + " quota"
-                                                                                            + " {} from"
-                                                                                            + " org {}",
-                                                                                        quota
-                                                                                                .getName(),
-                                                                                        org.getId(),
-                                                                                        t))))
                 .flatMap(
                         quota ->
                                 cloudFoundryClient
@@ -589,7 +494,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -626,7 +531,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -660,7 +565,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -714,7 +619,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                                                 .build())
                                                                 .flatMap(
                                                                         jobId ->
-                                                                                JobUtils
+                                                                                IntegrationTestJobUtils
                                                                                         .waitForCompletion(
                                                                                                 cloudFoundryClient,
                                                                                                 Duration
@@ -775,7 +680,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -811,7 +716,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -827,7 +732,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Flux<Void> cleanServiceInstances(
-            CloudFoundryClient cloudFoundryClient, NameFactory nameFactory, Version serverVersion) {
+            CloudFoundryClient cloudFoundryClient, NameFactory nameFactory) {
         return PaginationUtils.requestClientV3Resources(
                         page ->
                                 cloudFoundryClient
@@ -850,9 +755,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .delayUntil(
                         serviceInstance -> removeServiceKeys(cloudFoundryClient, serviceInstance))
                 .delayUntil(
-                        serviceInstance ->
-                                removeServiceShares(
-                                        cloudFoundryClient, serviceInstance, serverVersion))
+                        serviceInstance -> removeServiceShares(cloudFoundryClient, serviceInstance))
                 .flatMap(
                         serviceInstance ->
                                 cloudFoundryClient
@@ -865,7 +768,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 jobId ->
                                                         jobId.map(
                                                                         id ->
-                                                                                JobUtils
+                                                                                IntegrationTestJobUtils
                                                                                         .waitForCompletion(
                                                                                                 cloudFoundryClient,
                                                                                                 Duration
@@ -908,7 +811,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -977,7 +880,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -1016,7 +919,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -1168,15 +1071,6 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                 .collectMap(DomainResource::getId, DomainResource::getName);
     }
 
-    private static Flux<Void> ifCfVersion(
-            CloudFoundryVersion expectedVersion,
-            Version serverVersion,
-            Supplier<Flux<Void>> supplier) {
-        return serverVersion.isLowerThan(expectedVersion.getVersion())
-                ? Flux.empty()
-                : supplier.get();
-    }
-
     private static boolean isCleanable(NameFactory nameFactory, UserResource resource) {
         return nameFactory.isUserId(resource.getId())
                 || nameFactory.isUserName(resource.getUsername());
@@ -1201,7 +1095,14 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 DeleteServiceBindingRequest.builder()
                                                         .serviceBindingId(serviceBinding.getId())
                                                         .build())
-                                        .then()
+                                        .flatMap(
+                                                jobId ->
+                                                        IntegrationTestJobUtils.waitForCompletion(
+                                                                cloudFoundryClient,
+                                                                Duration.ofMinutes(5),
+                                                                jobId,
+                                                                "delete service binding "
+                                                                        + serviceBinding.getId()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -1272,7 +1173,14 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                 DeleteServiceBindingRequest.builder()
                                                         .serviceBindingId(serviceBinding.getId())
                                                         .build())
-                                        .then()
+                                        .flatMap(
+                                                jobId ->
+                                                        IntegrationTestJobUtils.waitForCompletion(
+                                                                cloudFoundryClient,
+                                                                Duration.ofMinutes(5),
+                                                                jobId,
+                                                                "delete service binding "
+                                                                        + serviceBinding.getId()))
                                         .doOnError(
                                                 t ->
                                                         LOGGER.error(
@@ -1304,7 +1212,7 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
                                                         .build())
                                         .flatMap(
                                                 jobId ->
-                                                        JobUtils.waitForCompletion(
+                                                        IntegrationTestJobUtils.waitForCompletion(
                                                                 cloudFoundryClient,
                                                                 Duration.ofMinutes(5),
                                                                 jobId,
@@ -1325,37 +1233,26 @@ final class CloudFoundryCleaner implements InitializingBean, DisposableBean {
     }
 
     private static Flux<Void> removeServiceShares(
-            CloudFoundryClient cloudFoundryClient,
-            ServiceInstanceResource serviceInstance,
-            Version serverVersion) {
-        return ifCfVersion(
-                PCF_2_1,
-                serverVersion,
-                () ->
-                        cloudFoundryClient
-                                .serviceInstancesV3()
-                                .listSharedSpacesRelationship(
-                                        ListSharedSpacesRelationshipRequest.builder()
-                                                .serviceInstanceId(serviceInstance.getId())
-                                                .build())
-                                .flatMapIterable(ListSharedSpacesRelationshipResponse::getData)
-                                .map(Relationship::getId)
-                                .flatMap(
-                                        spaceId ->
-                                                requestUnshareServiceInstance(
-                                                                cloudFoundryClient,
-                                                                serviceInstance,
-                                                                spaceId)
-                                                        .doOnError(
-                                                                t ->
-                                                                        LOGGER.error(
-                                                                                "Unable to remove"
-                                                                                    + " service"
-                                                                                    + " share from"
-                                                                                    + " {}",
-                                                                                serviceInstance
-                                                                                        .getName(),
-                                                                                t))));
+            CloudFoundryClient cloudFoundryClient, ServiceInstanceResource serviceInstance) {
+        return cloudFoundryClient
+                .serviceInstancesV3()
+                .listSharedSpacesRelationship(
+                        ListSharedSpacesRelationshipRequest.builder()
+                                .serviceInstanceId(serviceInstance.getId())
+                                .build())
+                .flatMapIterable(ListSharedSpacesRelationshipResponse::getData)
+                .map(Relationship::getId)
+                .flatMap(
+                        spaceId ->
+                                requestUnshareServiceInstance(
+                                                cloudFoundryClient, serviceInstance, spaceId)
+                                        .doOnError(
+                                                t ->
+                                                        LOGGER.error(
+                                                                "Unable to remove service"
+                                                                        + " share from {}",
+                                                                serviceInstance.getName(),
+                                                                t)));
     }
 
     private static Mono<UpdateSpaceResponse> removeSpaceMetadata(

@@ -25,11 +25,15 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.cloudfoundry.client.CloudFoundryClient;
+import org.cloudfoundry.client.v3.BuildpackData;
+import org.cloudfoundry.client.v3.Lifecycle;
+import org.cloudfoundry.client.v3.LifecycleType;
 import org.cloudfoundry.client.v3.Relationship;
 import org.cloudfoundry.client.v3.ToOneRelationship;
 import org.cloudfoundry.client.v3.applications.ApplicationRelationships;
 import org.cloudfoundry.client.v3.applications.CreateApplicationRequest;
 import org.cloudfoundry.client.v3.applications.CreateApplicationResponse;
+import org.cloudfoundry.client.v3.applications.GetApplicationProcessRequest;
 import org.cloudfoundry.client.v3.applications.GetApplicationProcessStatisticsRequest;
 import org.cloudfoundry.client.v3.applications.GetApplicationProcessStatisticsResponse;
 import org.cloudfoundry.client.v3.applications.SetApplicationCurrentDropletRequest;
@@ -47,6 +51,7 @@ import org.cloudfoundry.client.v3.packages.PackageState;
 import org.cloudfoundry.client.v3.packages.PackageType;
 import org.cloudfoundry.client.v3.packages.UploadPackageRequest;
 import org.cloudfoundry.client.v3.packages.UploadPackageResponse;
+import org.cloudfoundry.client.v3.processes.ScaleProcessRequest;
 import org.cloudfoundry.client.v3.routes.Application;
 import org.cloudfoundry.client.v3.routes.CreateRouteRequest;
 import org.cloudfoundry.client.v3.routes.CreateRouteResponse;
@@ -86,7 +91,7 @@ public class ApplicationUtils {
                                         .flatMap(
                                                 function(
                                                         (applicationId, routeId) ->
-                                                                Mono.zip(
+                                                                Mono.when(
                                                                                 requestAssociateApplicationRoute(
                                                                                         cloudFoundryClient,
                                                                                         applicationId,
@@ -121,7 +126,7 @@ public class ApplicationUtils {
             CloudFoundryClient cloudFoundryClient,
             String applicationId,
             Collection<String> boundServices) {
-        return Mono.zip(
+        return Mono.when(
                         boundServices.stream()
                                 .map(
                                         serviceInstanceId ->
@@ -157,9 +162,28 @@ public class ApplicationUtils {
                                                                                                                         .build())
                                                                                                         .build())
                                                                                         .build())
-                                                                        .build()))
-                                .collect(Collectors.toList()),
-                        a -> Mono.just(applicationId))
+                                                                        .build())
+                                                        .flatMap(
+                                                                response ->
+                                                                        response.getJobId()
+                                                                                .map(
+                                                                                        jobId ->
+                                                                                                IntegrationTestJobUtils
+                                                                                                        .waitForCompletion(
+                                                                                                                cloudFoundryClient,
+                                                                                                                Duration
+                                                                                                                        .ofMinutes(
+                                                                                                                                5),
+                                                                                                                jobId,
+                                                                                                                "create"
+                                                                                                                    + " service"
+                                                                                                                    + " binding"
+                                                                                                                    + " for "
+                                                                                                                        + serviceInstanceId))
+                                                                                .orElse(
+                                                                                        Mono
+                                                                                                .empty())))
+                                .collect(Collectors.toList()))
                 .thenReturn(applicationId);
     }
 
@@ -197,7 +221,17 @@ public class ApplicationUtils {
                                                         Duration.ofSeconds(1),
                                                         Duration.ofSeconds(15),
                                                         Duration.ofMinutes(5)))
-                                        .thenReturn(pkg.getId()))
+                                        .flatMap(
+                                                state ->
+                                                        PackageState.FAILED.equals(state)
+                                                                ? Mono.error(
+                                                                        new RuntimeException(
+                                                                                "Package "
+                                                                                        + pkg
+                                                                                                .getId()
+                                                                                        + " processing"
+                                                                                        + " failed"))
+                                                                : Mono.just(pkg.getId())))
                 .flatMap(
                         packageId ->
                                 cloudFoundryClient
@@ -228,7 +262,19 @@ public class ApplicationUtils {
                                                                 GetBuildRequest.builder()
                                                                         .buildId(build.getId())
                                                                         .build()))
-                                        .map(b -> b.getDroplet().getId()))
+                                        .flatMap(
+                                                b ->
+                                                        BuildState.FAILED.equals(b.getState())
+                                                                ? Mono.error(
+                                                                        new RuntimeException(
+                                                                                "Build "
+                                                                                        + b.getId()
+                                                                                        + " failed:"
+                                                                                        + " "
+                                                                                        + b
+                                                                                                .getError()))
+                                                                : Mono.just(
+                                                                        b.getDroplet().getId())))
                 .flatMap(
                         dropletId ->
                                 cloudFoundryClient
@@ -241,6 +287,7 @@ public class ApplicationUtils {
                                                                         .id(dropletId)
                                                                         .build())
                                                         .build()))
+                .then(requestScaleWebProcess(cloudFoundryClient, applicationId, 768))
                 .then(requestUpdateApplication(cloudFoundryClient, applicationId, env))
                 .then(
                         getApplicationInstanceState(cloudFoundryClient, applicationId)
@@ -277,7 +324,13 @@ public class ApplicationUtils {
     }
 
     private static Mono<DomainResource> getSharedDomain(CloudFoundryClient cloudFoundryClient) {
-        return requestListDomains(cloudFoundryClient).filter(domain -> !domain.isInternal()).next();
+        return requestListDomains(cloudFoundryClient)
+                .filter(
+                        domain ->
+                                !domain.isInternal()
+                                        && domain.getRelationships().getOrganization().getData()
+                                                == null)
+                .next();
     }
 
     private static Mono<GetApplicationProcessStatisticsResponse> requestApplicationInstances(
@@ -316,6 +369,15 @@ public class ApplicationUtils {
                 .create(
                         CreateApplicationRequest.builder()
                                 .name(applicationName)
+                                .lifecycle(
+                                        Lifecycle.builder()
+                                                .type(LifecycleType.BUILDPACK)
+                                                .data(
+                                                        BuildpackData.builder()
+                                                                .buildpack(
+                                                                        "https://github.com/cloudfoundry/java-buildpack.git")
+                                                                .build())
+                                                .build())
                                 .relationships(
                                         ApplicationRelationships.builder()
                                                 .space(
@@ -365,6 +427,27 @@ public class ApplicationUtils {
                         cloudFoundryClient
                                 .domainsV3()
                                 .list(ListDomainsRequest.builder().page(page).build()));
+    }
+
+    private static Mono<Void> requestScaleWebProcess(
+            CloudFoundryClient cloudFoundryClient, String applicationId, int memoryInMb) {
+        return cloudFoundryClient
+                .applicationsV3()
+                .getProcess(
+                        GetApplicationProcessRequest.builder()
+                                .applicationId(applicationId)
+                                .type("web")
+                                .build())
+                .flatMap(
+                        process ->
+                                cloudFoundryClient
+                                        .processes()
+                                        .scale(
+                                                ScaleProcessRequest.builder()
+                                                        .processId(process.getId())
+                                                        .memoryInMb(memoryInMb)
+                                                        .build()))
+                .then();
     }
 
     private static Mono<Void> requestUpdateApplication(

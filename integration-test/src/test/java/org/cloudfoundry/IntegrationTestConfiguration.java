@@ -272,10 +272,9 @@ public class IntegrationTestConfiguration {
             @Qualifier("admin") CloudFoundryClient cloudFoundryClient,
             NameFactory nameFactory,
             @Qualifier("admin") NetworkingClient networkingClient,
-            Version serverVersion,
             @Qualifier("admin") UaaClient uaaClient) {
         return new CloudFoundryCleaner(
-                cloudFoundryClient, nameFactory, networkingClient, serverVersion, uaaClient);
+                cloudFoundryClient, nameFactory, networkingClient, uaaClient);
     }
 
     @Bean

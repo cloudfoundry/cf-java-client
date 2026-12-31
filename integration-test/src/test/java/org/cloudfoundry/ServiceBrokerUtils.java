@@ -155,7 +155,10 @@ public final class ServiceBrokerUtils {
         return cloudFoundryClient
                 .applicationsV3()
                 .delete(DeleteApplicationRequest.builder().applicationId(applicationId).build())
-                .then();
+                .flatMap(
+                        jobId ->
+                                JobUtils.waitForCompletion(
+                                        cloudFoundryClient, Duration.ofMinutes(5), jobId));
     }
 
     public static Mono<ApplicationUtils.ApplicationMetadata> pushServiceBrokerApplication(
@@ -208,7 +211,7 @@ public final class ServiceBrokerUtils {
 
         return getServiceId(cloudFoundryClient, serviceName)
                 .flatMap(serviceId -> getServicePlanId(cloudFoundryClient, serviceId))
-                .flatMap(planId -> requestUpdateServicePlan(cloudFoundryClient, planId, true));
+                .flatMap(planId -> requestUpdateServicePlan(cloudFoundryClient, planId));
     }
 
     private static Mono<String> requestCreateServiceBroker(
@@ -287,7 +290,7 @@ public final class ServiceBrokerUtils {
     }
 
     private static Mono<UpdateServicePlanVisibilityResponse> requestUpdateServicePlan(
-            CloudFoundryClient cloudFoundryClient, String planId, Boolean visibility) {
+            CloudFoundryClient cloudFoundryClient, String planId) {
         return cloudFoundryClient
                 .servicePlansV3()
                 .updateVisibility(

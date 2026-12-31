@@ -490,6 +490,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11_v3)
     @Test
     public void listTasks() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
@@ -523,6 +524,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
      */
     @Test
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_3)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_3_v3)
     public void logs() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
 
@@ -830,6 +832,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
 
     @Test
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v2)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v3)
     public void pushManifestV3WithFeature() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
 
@@ -883,6 +886,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
 
     @Test
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v2)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v3)
     public void pushManifestV3WithMetadata() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
         Map<String, String> labels = Collections.singletonMap("test-label", "test-label-value");
@@ -1609,6 +1613,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11_v3)
     @Test
     public void runTask() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
@@ -1857,6 +1862,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_11_v3)
     @Test
     public void terminateTask() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();

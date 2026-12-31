@@ -68,7 +68,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
 
     @Autowired private Mono<String> spaceId;
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void create() {
         String domainName = this.nameFactory.getDomainName();
@@ -129,7 +129,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.CAPI_2_248)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.CAPI_2_248_v3)
     @Test
     public void createWithOptions() {
         String domainName = this.nameFactory.getDomainName();
@@ -195,7 +195,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void get() {
         String domainName = this.nameFactory.getDomainName();
@@ -227,7 +227,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void insertDestinations() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -286,7 +286,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void list() {
         String domainName = this.nameFactory.getDomainName();
@@ -304,20 +304,22 @@ public final class RoutesTest extends AbstractIntegrationTest {
                         function(
                                 (domainId, spaceId) ->
                                         createRouteId(
-                                                this.cloudFoundryClient,
-                                                domainId,
-                                                "list",
-                                                spaceId)))
-                .thenMany(
-                        PaginationUtils.requestClientV3Resources(
-                                page ->
-                                        this.cloudFoundryClient
-                                                .routesV3()
-                                                .list(
-                                                        ListRoutesRequest.builder()
-                                                                .page(page)
-                                                                .build())))
-                .filter(route -> route.getMetadata().getLabels().containsKey("test-list-key"))
+                                                        this.cloudFoundryClient,
+                                                        domainId,
+                                                        "list",
+                                                        spaceId)
+                                                .thenReturn(domainId)))
+                .flatMapMany(
+                        domainId ->
+                                PaginationUtils.requestClientV3Resources(
+                                        page ->
+                                                this.cloudFoundryClient
+                                                        .routesV3()
+                                                        .list(
+                                                                ListRoutesRequest.builder()
+                                                                        .domainId(domainId)
+                                                                        .page(page)
+                                                                        .build())))
                 .map(RouteResource::getMetadata)
                 .map(Metadata::getLabels)
                 .as(StepVerifier::create)
@@ -327,7 +329,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
     }
 
     // TODO: Test has not been validated
-    @IfCloudFoundryVersion(greaterThan = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThan = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByApplicationId() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -385,7 +387,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByDomain() {
         String domainName = this.nameFactory.getDomainName();
@@ -429,7 +431,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByHost() {
         String domainName = this.nameFactory.getDomainName();
@@ -475,7 +477,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByLabelSelector() {
         String domainName = this.nameFactory.getDomainName();
@@ -510,6 +512,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                                                         .routesV3()
                                                         .list(
                                                                 ListRoutesRequest.builder()
+                                                                        .domainId(domainId)
                                                                         .labelSelector(
                                                                                 "test-listByLabelSelector-key=test-listByLabelSelector-value")
                                                                         .page(page)
@@ -524,7 +527,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByOrganizationId() {
         String domainName = this.nameFactory.getDomainName();
@@ -575,7 +578,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listByPath() {
         String domainName = this.nameFactory.getDomainName();
@@ -621,7 +624,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listBySpaceId() {
         String domainName = this.nameFactory.getDomainName();
@@ -674,7 +677,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDestinations() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -737,7 +740,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDestinationsByApplicationId() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -801,7 +804,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDestinationsById() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -866,7 +869,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void removeDestinations() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -923,7 +926,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void replaceDestinations() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -982,7 +985,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void update() {
         String domainName = this.nameFactory.getDomainName();
@@ -1033,7 +1036,7 @@ public final class RoutesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.CAPI_2_248)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.CAPI_2_248_v3)
     @Test
     public void updateOptions() {
         String domainName = this.nameFactory.getDomainName();

@@ -52,7 +52,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
 @CleanupCloudFoundryAfterClass
 @RequiresV2Api // Due to ApplicationUtils
 public final class TasksTest extends AbstractIntegrationTest {
