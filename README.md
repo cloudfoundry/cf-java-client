@@ -323,6 +323,36 @@ $ ./mvnw clean install
 
 It also depends on [Immutables][i] and won't compile in IDEs like Eclipse or IntelliJ unless you also have an enabled annotation processor. See [this guide][j] for instructions on how to configure your IDE.
 
+# Eclipse IDE
+Make sure the default jdk configured in Eclipse is supported by cf-java-client and annotation processing is enabled.
+Then select "File" &rarr; "Import..." &rarr; "Existing Maven Projects" and select the cf-java-client root directory. Eclipse will create a project with several subprojects. In each subproject you can run the junit tests without additional configuration.
+
+The junit tests in subproject "integration-test" need a running CF instance (see below) and the variables listed below. Create a run configuration in subproject "integration-test", select the packages / classes / tests you want to run in that configuration and add the environment variables documented below.
+![Eclipse run configuration showing environment variables listed below.](docs/Eclipse_environment.png "Eclipse Environment variables")
+
+In the Run Configuration shown above, the variables `TEST_ADMIN_CLIENTSECRET` and `TEST_ADMIN_PASSWORD` are not configured, as they frequently change when kind-deployment is used. An better way to update these variables each time is to use an argfile as documented and shown below.
+
+![Eclipse run configuration showing vm-arguments with passwords for kind-deployment.](docs/Eclipse_Arguments.png "Eclipse argfile configuration")
+
+# IntelliJ Idea
+Make sure the default jdk configured in IntelliJ is supported by cf-java-client and annotation processing is enabled.
+Open a new project "File" --> "Open..." and select the root folder of cf-java-client. In the "Open or Import Project" dialog, select "Maven project". This will create 4 subprojects for cloudfoundry-client to cloudfoundry-util where you can start developing right away, including running the Junit tests.
+
+For subproject "integration-test", switch to the maven view with the "Maven" button on the right frame of IntelliJ. "Add Maven Projects" and select the root folder of "integration-test".
+Now go to "Run" and create a new run configuration. Select "JUnit", give it a proper name, select a JDK, select "integration-test" as module, select to run all tests in directory "All in directory", select the folder integration-test/src/test/java and set the envirionment variables as documented below.
+
+Again, the passwords for kind-deployment can be read from the generated file with the entry in the vm-options.
+
+![IntelliJ run configuration showing vm-arguments with passwords for kind-deployment.](docs/IntelliJ_Arguments.png "IntelliJ argfile and environment configuration")
+
+
+# Visual Studio Code
+First install the "Language support for Java", "Project Manager for Java" and "Maven for Java" in VS Code.
+Then import a project with "File" --> "open folder", select the cf-java-client base directory and wait for the compile to complete.
+
+For integration-tests to run, create a new configuration using "Run" --> "Add configuration"
+
+# Integration Tests
 To run the integration tests, run the following:
 
 ```shell
@@ -344,7 +374,8 @@ CLIENT_LOGGING_LEVEL=trace ./mvnw -Pintegration-test clean test
 **IMPORTANT**
 Integration tests require admin access and should be run against an empty Cloud Foundry instance. The integration tests are destructive, affecting nearly everything on an instance given the chance.
 
-The integration tests require a running instance of Cloud Foundry to test against. To configure the integration tests with the appropriate connection information use the following environment variables:
+
+To configure the integration tests with the appropriate connection information use the following environment variables:
 
 Name | Description
 ---- | -----------
@@ -366,7 +397,19 @@ Name | Description
 `TEST_QUOTAS_ROUTES_RESERVED_PORTS` | _(Optional)_ When set to a positive integer, sets reserved TCP route ports (`total_reserved_ports`) on the **default** organization quota to that value during integration test bootstrap. When set to -1, sets the reserved ports to _unlimited_. Use this when the platform leaves that limit at `0` on the default quota but you still run TCP routing tests (`SKIP_TCP_ROUTING_TESTS` unset or `false`). If unset, no quota change is applied. Maps to the Spring property `test.quotas.routes.reserved-ports`.
 `SKIP_V2_TESTS` | _(Optional)_ Set to `true` to skip all V2 API integration tests. Useful when the Cloud Foundry V2 API is rate-limited or unavailable. When enabled, tests annotated with `@RequiresV2Api` will be skipped, including V3 tests that depend on V2 API calls (e.g., service broker creation). Defaults to `false`.
 
-If you do not have access to a CloudFoundry instance with admin access, you can run one locally using [bosh-deployment](https://github.com/cloudfoundry/bosh-deployment) & [cf-deployment](https://github.com/cloudfoundry/cf-deployment/) and Virtualbox.
+# kind deployment
+The integration tests require a running instance of Cloud Foundry to test against. Especially for local development, the [kind-deployment][k] project is the easiest way to get a sufficient environment. For setup, follow the instructions there. To make the credentials generated
+in kind available to your IDE, copy the shell script "ci/access_kind-deployment_passwords.sh" to the kind-deployment root folder.
+
+To start the kind CF landscape, execute
+```shell
+make up
+make login
+make bootstrap-complete
+./access_kind-deployment_passwords.sh
+```
+
+Alternatively, you can run a CF landscape locally using [bosh-deployment](https://github.com/cloudfoundry/bosh-deployment) & [cf-deployment](https://github.com/cloudfoundry/cf-deployment/) and Virtualbox.
 
 For instructions installing Bosh in VirtualBox using `bosh-deployment`, see the [Install Section to install Bosh](https://bosh.io/docs/bosh-lite/).
 
@@ -387,6 +430,7 @@ This project is released under version 2.0 of the [Apache License][l].
 [h]: https://projectreactor.io/docs/netty/milestone/reference/index.html#http-client
 [i]: https://immutables.github.io/
 [j]: https://immutables.github.io/apt.html
+[k]: https://github.com/cloudfoundry/k8s-deployment
 [l]: https://www.apache.org/licenses/LICENSE-2.0
 [m]: https://maven.apache.org
 [p]: https://projectreactor.io
