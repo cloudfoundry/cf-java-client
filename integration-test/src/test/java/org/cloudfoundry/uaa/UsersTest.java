@@ -130,6 +130,7 @@ public final class UsersTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_10)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_10_v3)
     @Test
     public void expirePassword() {
         String userName = this.nameFactory.getUserName();

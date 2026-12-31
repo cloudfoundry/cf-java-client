@@ -57,7 +57,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
 @RequiresV2Api
 public final class OrganizationsTest extends AbstractIntegrationTest {
 
@@ -120,7 +120,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void delete() {
         String organizationName = this.nameFactory.getOrganizationName();
@@ -166,7 +166,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     /* the default domain name is configured by the admin during deployment of the cf landscape.
      * There is no way to guarantee that it matches the APIHOST or any substring of it.
@@ -231,7 +231,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void getUsageSummary(
             // We inject the testLogCacheApp to ensure there is _some_ usage in the org
@@ -277,7 +277,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDomains() {
         String domainName = this.nameFactory.getDomainName();
@@ -308,7 +308,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDomainsFilterById() {
         String domainName = this.nameFactory.getDomainName();
@@ -344,7 +344,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDomainsFilterByName() {
         String domainName = this.nameFactory.getDomainName();
@@ -375,7 +375,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDomainsFilterByOwningOrganizationIds() {
         String domainName = this.nameFactory.getDomainName();
@@ -417,7 +417,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6_v3)
     @Test
     public void listDomainsReturningGlobalDomains() {
         String globalDomainName = this.nameFactory.getDomainName();
@@ -448,7 +448,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listDomainsReturningSharedDomains() {
         String domainName1 = this.nameFactory.getDomainName();
@@ -516,7 +516,7 @@ public final class OrganizationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void update() {
         String organizationName = this.nameFactory.getOrganizationName();

@@ -50,6 +50,7 @@ public final class TagsTest extends AbstractIntegrationTest {
     @Autowired private Mono<String> spaceId;
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
     @Test
     public void create() {
         String destinationApplicationName = this.nameFactory.getApplicationName();

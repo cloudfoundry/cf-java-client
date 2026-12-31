@@ -324,7 +324,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_10)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_10_v3)
     @Test
     public void getPermissions() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -404,7 +404,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutes() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -464,7 +464,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesByDomain() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -524,7 +524,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesByHost() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -594,7 +594,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesByLabelSelector() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -660,7 +660,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesByOrganizationId() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -727,7 +727,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesByPath() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -797,7 +797,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void listApplicationRoutesBySpaceId() {
         String applicationName = this.nameFactory.getApplicationName();
@@ -937,7 +937,7 @@ public final class ApplicationsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void scale() {
         String applicationName = this.nameFactory.getApplicationName();

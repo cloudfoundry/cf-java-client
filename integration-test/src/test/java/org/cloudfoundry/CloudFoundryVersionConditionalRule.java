@@ -20,6 +20,7 @@ import static org.cloudfoundry.CloudFoundryVersion.UNSPECIFIED;
 
 import com.github.zafarkhaja.semver.Version;
 import java.lang.reflect.AnnotatedElement;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -33,6 +34,11 @@ import org.springframework.core.annotation.AnnotationUtils;
  * every {@link CloudFoundryVersion} is compared with the server version of its own API: a 2.x
  * version with the V2 API version from {@code /v2/info}, a 3.x version with the V3 API version
  * from the root endpoint.
+ *
+ * <p>When multiple {@link IfCloudFoundryVersion} annotations are stacked on the same element (via
+ * the repeatable container {@link IfCloudFoundryVersion.List}), ALL of them must be satisfied for
+ * the test to run (AND semantics). This allows expressing a version requirement for both the V2 and
+ * V3 API simultaneously, e.g. a feature that was introduced at a known CAPI release.
  */
 final class CloudFoundryVersionConditionalRule implements ExecutionCondition {
 
@@ -83,6 +89,13 @@ final class CloudFoundryVersionConditionalRule implements ExecutionCondition {
     }
 
     private boolean isTestEnabled(AnnotatedElement element) {
+        // Check for the repeatable container first (multiple stacked annotations).
+        IfCloudFoundryVersion.List list =
+                AnnotationUtils.findAnnotation(element, IfCloudFoundryVersion.List.class);
+        if (list != null) {
+            return Arrays.stream(list.value()).allMatch(this::isTestEnabled);
+        }
+        // Fall back to a single annotation.
         IfCloudFoundryVersion condition =
                 AnnotationUtils.findAnnotation(element, IfCloudFoundryVersion.class);
         return condition == null || isTestEnabled(condition);

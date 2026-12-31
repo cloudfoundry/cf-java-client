@@ -57,7 +57,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
 public final class DomainsTest extends AbstractIntegrationTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DomainsTest.class);
@@ -68,7 +68,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
 
     @Autowired private Mono<String> spaceId;
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void checkReservedRoutes() {
         String domainName = this.nameFactory.getDomainName();
@@ -91,7 +91,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void checkReservedRoutesByHost() {
         String domainName = this.nameFactory.getDomainName();
@@ -132,7 +132,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void checkReservedRoutesByPath() {
         String domainName = this.nameFactory.getDomainName();
@@ -248,7 +248,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                                 .build());
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6_v3)
     @Test
     public void create() {
         String domainName = this.nameFactory.getDomainName();
@@ -262,7 +262,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6_v3)
     @Test
     public void createForAnOrganization() {
         String domainName = this.nameFactory.getDomainName();
@@ -313,7 +313,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void delete() {
         String domainName = this.nameFactory.getDomainName();
@@ -345,7 +345,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6_v3)
     @Test
     public void get() {
         String domainName = this.nameFactory.getDomainName();
@@ -362,7 +362,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_6_v3)
     @Test
     public void list() {
         String domainName = this.nameFactory.getDomainName();
@@ -386,7 +386,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void listFilterById() {
         String domainName = this.nameFactory.getDomainName();
@@ -409,7 +409,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void listFilterByName() {
         String domainName = this.nameFactory.getDomainName();
@@ -434,7 +434,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void listFilterByOwningOrganizationId() {
         String domainName = this.nameFactory.getDomainName();
@@ -491,7 +491,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void share() {
         String domainName = this.nameFactory.getDomainName();
@@ -552,7 +552,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void unshare() {
         String domainName = this.nameFactory.getDomainName();
@@ -607,7 +607,7 @@ public final class DomainsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void update() {
         String domainName = this.nameFactory.getDomainName();

@@ -41,7 +41,7 @@ public final class AdminTest extends AbstractIntegrationTest {
     // the app will be pushed, and it will add some data to the cache.
     @Autowired private Mono<ApplicationUtils.ApplicationMetadata> testLogCacheApp;
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_10)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_10_v3)
     @Test
     public void clearBuildpackCache() {
         this.cloudFoundryClient

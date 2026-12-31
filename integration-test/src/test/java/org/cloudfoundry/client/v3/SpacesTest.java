@@ -61,7 +61,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
 public final class SpacesTest extends AbstractIntegrationTest {
 
     @Autowired private CloudFoundryClient cloudFoundryClient;
@@ -146,7 +146,7 @@ public final class SpacesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void delete() {
         String spaceName = this.nameFactory.getSpaceName();
@@ -177,7 +177,7 @@ public final class SpacesTest extends AbstractIntegrationTest {
 
     // TODO: Await resolution of https://github.com/cloudfoundry/cloud_controller_ng/issues/1876
     // Issue from 2020 is not closed, but test seems to run.
-    @IfCloudFoundryVersion(greaterThan = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThan = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     public void deleteUnmappedRoutes() {
         String domainName = this.nameFactory.getDomainName();
@@ -351,7 +351,7 @@ public final class SpacesTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void update() {
         String spaceName = this.nameFactory.getSpaceName();

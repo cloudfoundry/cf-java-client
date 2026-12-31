@@ -43,7 +43,7 @@ import org.springframework.core.io.ClassPathResource;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_0)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_0_v3)
 @RequiresV2Api // Due to ApplicationUtils
 @CleanupCloudFoundryAfterClass
 public final class ProcessesTest extends AbstractIntegrationTest {
@@ -231,7 +231,7 @@ public final class ProcessesTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v2)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_4_v3)
     public void updateReadinessHealthCheckType() throws IOException {
         String applicationName = this.nameFactory.getApplicationName();
         Path path = new ClassPathResource("test-application.zip").getFile().toPath();

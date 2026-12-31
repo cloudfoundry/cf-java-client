@@ -51,6 +51,7 @@ public final class PoliciesTest extends AbstractIntegrationTest {
     @Autowired private Mono<String> spaceId;
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
     @Test
     public void create() {
         String destinationApplicationName = this.nameFactory.getApplicationName();
@@ -121,6 +122,7 @@ public final class PoliciesTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
     @Test
     public void delete() {
         String destinationApplicationName = this.nameFactory.getApplicationName();
@@ -196,6 +198,7 @@ public final class PoliciesTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
     @Test
     public void list() {
         String destinationApplicationName = this.nameFactory.getApplicationName();
@@ -242,6 +245,7 @@ public final class PoliciesTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_1_12_v3)
     @Test
     public void listFiltered() {
         String destinationApplicationName = this.nameFactory.getApplicationName();

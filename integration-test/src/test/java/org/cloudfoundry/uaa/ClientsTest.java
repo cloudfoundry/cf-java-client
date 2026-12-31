@@ -273,6 +273,7 @@ public final class ClientsTest extends AbstractIntegrationTest {
     }
 
     @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_8_v3)
     @Test
     public void changeSecret28() {
         String clientId = this.nameFactory.getClientId();

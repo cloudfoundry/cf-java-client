@@ -56,7 +56,7 @@ public class ResourceMatchTest extends AbstractIntegrationTest {
     @Autowired private Mono<String> spaceId;
 
     // enable resource_matching with: cf enable-feature-flag  resource_matching
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_9_v3)
     @Test
     @DisabledIf("resource_matching_disabled")
     public void upload() throws IOException {

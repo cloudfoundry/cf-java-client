@@ -52,7 +52,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_4)
+@IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_4_v3)
 @RequiresV2Api // Due to ApplicationUtils
 @CleanupCloudFoundryAfterClass
 public final class DeploymentsTest extends AbstractIntegrationTest {
@@ -61,7 +61,7 @@ public final class DeploymentsTest extends AbstractIntegrationTest {
 
     @Autowired private CloudFoundryOperations cloudFoundryOperations;
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_11)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_11_v3)
     public void cancel_2_11() throws Exception {
         String name = this.nameFactory.getApplicationName();
         Path path = new ClassPathResource("test-application.zip").getFile().toPath();
@@ -107,7 +107,7 @@ public final class DeploymentsTest extends AbstractIntegrationTest {
 
     @SuppressWarnings("deprecation")
     @Test
-    @IfCloudFoundryVersion(lessThanOrEqualTo = CloudFoundryVersion.PCF_2_10)
+    @IfCloudFoundryVersion(lessThanOrEqualTo = CloudFoundryVersion.PCF_2_10_v3)
     public void cancel() throws Exception {
         String name = this.nameFactory.getApplicationName();
         Path path = new ClassPathResource("test-application.zip").getFile().toPath();
@@ -336,7 +336,7 @@ public final class DeploymentsTest extends AbstractIntegrationTest {
                 .verify(Duration.ofMinutes(5));
     }
 
-    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7)
+    @IfCloudFoundryVersion(greaterThanOrEqualTo = CloudFoundryVersion.PCF_2_7_v3)
     @Test
     public void listFilterByStatusValues() throws Exception {
         String name = this.nameFactory.getApplicationName();

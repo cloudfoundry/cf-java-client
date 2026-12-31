@@ -21,6 +21,7 @@ import static org.cloudfoundry.CloudFoundryVersion.UNSPECIFIED;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Inherited;
+import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
@@ -29,6 +30,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Inherited
+@Repeatable(IfCloudFoundryVersion.List.class)
 public @interface IfCloudFoundryVersion {
 
     CloudFoundryVersion equalTo() default UNSPECIFIED;
@@ -40,4 +42,12 @@ public @interface IfCloudFoundryVersion {
     CloudFoundryVersion lessThan() default UNSPECIFIED;
 
     CloudFoundryVersion lessThanOrEqualTo() default UNSPECIFIED;
+
+    @Target({ElementType.METHOD, ElementType.TYPE})
+    @Retention(RetentionPolicy.RUNTIME)
+    @Documented
+    @Inherited
+    @interface List {
+        IfCloudFoundryVersion[] value();
+    }
 }
